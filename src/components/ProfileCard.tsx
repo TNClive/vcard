@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ProfileBundle } from "@/lib/types";
 import {
+  BuildingIcon,
   ChatIcon,
   DownloadIcon,
   GlobeIcon,
@@ -19,8 +20,8 @@ import {
 type Lang = "th" | "en";
 
 const T = {
-  th: { save: "บันทึกรายชื่อ (vCard)", saveShort: "บันทึก", call: "โทร", email: "อีเมล", web: "เว็บไซต์", share: "แชร์", contact: "ข้อมูลติดต่อ", contactH: "ติดต่อโดยตรง", mobile: "มือถือ", email1: "อีเมลหลัก", email2: "อีเมลสำรอง", area: "พื้นที่", next: "ดำเนินการต่อ", nextH: "สิ่งที่ทำได้ตอนนี้", about: "เกี่ยวกับ", aboutH: "รู้จักกันมากขึ้น", channels: "ช่องทาง", channelsH: "ติดตามได้ที่", qr: "แชร์การ์ด", qrH: "สแกนเพื่อเปิดการ์ดนี้", qrText: "ให้อีกฝ่ายสแกน QR เพื่อเปิดหน้านี้ หรือกดคัดลอกลิงก์", copied: "คัดลอกแล้ว" },
-  en: { save: "Save contact (vCard)", saveShort: "Save", call: "Call", email: "Email", web: "Website", share: "Share", contact: "Contact", contactH: "Get in touch", mobile: "Mobile", email1: "Email", email2: "Alt. email", area: "Location", next: "Next steps", nextH: "What you can do now", about: "About", aboutH: "Get to know me", channels: "Channels", channelsH: "Follow me", qr: "Share card", qrH: "Scan to open this card", qrText: "Let others scan this QR code, or copy the link.", copied: "Copied" },
+  th: { save: "บันทึกรายชื่อ (vCard)", saveShort: "บันทึก", call: "โทร", email: "อีเมล", web: "เว็บไซต์", share: "แชร์", contact: "ข้อมูลติดต่อ", contactH: "ติดต่อโดยตรง", mobile: "มือถือ", email1: "อีเมลหลัก", email2: "อีเมลสำรอง", area: "พื้นที่", address: "ที่อยู่", next: "ดำเนินการต่อ", nextH: "สิ่งที่ทำได้ตอนนี้", about: "เกี่ยวกับ", aboutH: "รู้จักกันมากขึ้น", channels: "ช่องทาง", channelsH: "ติดตามได้ที่", qr: "แชร์การ์ด", qrH: "สแกนเพื่อเปิดการ์ดนี้", qrText: "ให้อีกฝ่ายสแกน QR เพื่อเปิดหน้านี้ หรือกดคัดลอกลิงก์", copied: "คัดลอกแล้ว" },
+  en: { save: "Save contact (vCard)", saveShort: "Save", call: "Call", email: "Email", web: "Website", share: "Share", contact: "Contact", contactH: "Get in touch", mobile: "Mobile", email1: "Email", email2: "Alt. email", area: "Location", address: "Address", next: "Next steps", nextH: "What you can do now", about: "About", aboutH: "Get to know me", channels: "Channels", channelsH: "Follow me", qr: "Share card", qrH: "Scan to open this card", qrText: "Let others scan this QR code, or copy the link.", copied: "Copied" },
 } as const;
 
 function formatThaiMobile(m: string) {
@@ -71,6 +72,10 @@ export function ProfileCard({
   const title = lang === "th" ? p.title_th || p.title_en : p.title_en || p.title_th;
   const company = lang === "th" ? p.company || p.company_en : p.company_en || p.company;
   const bio = lang === "th" ? p.bio || p.bio_en : p.bio_en || p.bio;
+  const address = lang === "th" ? p.address || p.address_en : p.address_en || p.address;
+  const mapUrl = address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.replace(/\s+/g, " ").trim())}`
+    : "";
   const tel = p.mobile ? `tel:${p.mobile.replace(/[^\d+]/g, "")}` : "";
   const line = socials.find((s) => s.kind === "line" || s.kind === "line_oa");
   const displayUrl = shareUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -206,6 +211,7 @@ export function ProfileCard({
                 {p.email_2 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email2} value={p.email_2} href={`mailto:${p.email_2}`} copy={p.email_2} copied={t.copied} />}
                 {p.website && <Row icon={<GlobeIcon className="h-4 w-4" />} label={t.web} value={p.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} href={p.website} external />}
                 {p.location && <Row icon={<PinIcon className="h-4 w-4" />} label={t.area} value={p.location} />}
+                {address && <Row icon={<BuildingIcon className="h-4 w-4" />} label={t.address} value={address} href={mapUrl} external copy={address} copied={t.copied} multiline />}
               </div>
             </Section>
 
@@ -314,6 +320,7 @@ function Row({
   external,
   copy,
   copied,
+  multiline,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -322,10 +329,17 @@ function Row({
   external?: boolean;
   copy?: string;
   copied?: string;
+  /** Wrap and keep the value's line breaks instead of truncating to one line. */
+  multiline?: boolean;
 }) {
-  const text = <span className="block truncate font-mono text-[13.5px] text-ink">{value}</span>;
+  // multiline values use the sans face: the mono face has no Thai glyphs
+  const text = (
+    <span className={multiline ? "block whitespace-pre-line break-words text-[13.5px] leading-relaxed text-ink" : "block truncate font-mono text-[13.5px] text-ink"}>
+      {value}
+    </span>
+  );
   return (
-    <div className="flex items-center gap-3 px-3 py-2.5">
+    <div className={multiline ? "flex items-start gap-3 px-3 py-2.5" : "flex items-center gap-3 px-3 py-2.5"}>
       <span className="text-muted">{icon}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold text-muted">{label}</p>

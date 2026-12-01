@@ -62,6 +62,7 @@ export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
     alternateName: [`${p.first_name_th} ${p.last_name_th}`.trim(), p.nickname].filter(Boolean),
     jobTitle: p.title_en || p.title_th || undefined,
     worksFor: p.company_en || p.company ? { "@type": "Organization", name: p.company_en || p.company } : undefined,
+    address: p.address_en || p.address ? { "@type": "PostalAddress", streetAddress: p.address_en || p.address } : undefined,
     description: p.bio_en || p.bio || undefined,
     image: p.avatar_url ? absolute(p.avatar_url) : undefined,
     url: shareUrl,

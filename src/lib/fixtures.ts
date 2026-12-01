@@ -24,6 +24,8 @@ export const FIXTURES: ProfileBundle[] = [
       email_2: "",
       website: "https://example.com",
       location: "Bangkok · Thailand",
+      address: "บริษัท ตัวอย่าง จำกัด\nอาคารตัวอย่างทาวเวอร์ ชั้น 12\n99/9 ซอยสุขุมวิท 21 (อโศก) ถนนสุขุมวิท\nแขวงคลองเตยเหนือ เขตวัฒนา\nกรุงเทพมหานคร 10110",
+      address_en: "Example Co., Ltd.\n12th Floor, Example Tower\n99/9 Soi Sukhumvit 21 (Asok), Sukhumvit Road\nKhlong Toei Nuea, Watthana\nBangkok 10110",
       avatar_url: "",
       banner_url: "",
       tags: ["UX", "UI", "Figma", "Design Systems"],

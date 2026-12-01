@@ -27,6 +27,10 @@ export function buildVCard({ profile: p, socials }: ProfileBundle, siteUrl: stri
   if (p.mobile) lines.push(`TEL;TYPE=CELL:${toE164(p.mobile)}`);
   if (p.email_1) lines.push(`EMAIL;TYPE=INTERNET,PREF:${p.email_1}`);
   if (p.email_2) lines.push(`EMAIL;TYPE=INTERNET,WORK:${p.email_2}`);
+  // ADR is PO box;extended;street;locality;region;postal code;country. The address is
+  // one free-text field, so all of it goes in the street component.
+  const address = p.address || p.address_en;
+  if (address) lines.push(`ADR;TYPE=WORK;CHARSET=UTF-8:;;${esc(address)};;;;`);
   if (p.website) lines.push(`URL:${p.website}`);
   lines.push(`URL;TYPE=vcard:${siteUrl}/${p.slug}/`);
   for (const s of socials) lines.push(`X-SOCIALPROFILE;TYPE=${s.kind}:${s.url}`);

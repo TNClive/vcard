@@ -29,6 +29,8 @@ const EMPTY: Draft = {
   email_2: "",
   website: "",
   location: "",
+  address: "",
+  address_en: "",
   avatar_url: "",
   banner_url: "",
   tags: [],
@@ -219,6 +221,8 @@ export default function DashboardPage() {
           <Text label="Last name" v={draft.last_name_en} on={(v) => set("last_name_en", v)} />
           <Text label="ชื่อเล่น" v={draft.nickname} on={(v) => set("nickname", v)} />
           <Text label="พื้นที่" v={draft.location} on={(v) => set("location", v)} placeholder="Bangkok · Thailand" />
+          <Area label="ที่อยู่ (ไทย)" hint="ขึ้นบรรทัดใหม่ได้" v={draft.address} on={(v) => set("address", v)} placeholder={"บริษัท ตัวอย่าง จำกัด\nอาคาร ชั้น\nเลขที่ ซอย ถนน\nแขวง เขต\nจังหวัด รหัสไปรษณีย์"} />
+          <Area label="Address (EN)" v={draft.address_en} on={(v) => set("address_en", v)} placeholder={"Example Co., Ltd.\nBuilding, Floor\nNo., Soi, Road\nSub-district, District\nProvince, Postcode"} />
           <Text label="ตำแหน่ง (ไทย)" v={draft.title_th} on={(v) => set("title_th", v)} />
           <Text label="Title (EN)" v={draft.title_en} on={(v) => set("title_en", v)} />
           <Text label="บริษัท (ไทย)" v={draft.company} on={(v) => set("company", v)} />
@@ -339,6 +343,24 @@ function Text({ label, v, on, placeholder, type = "text" }: { label: string; v: 
   return (
     <Field label={label}>
       <input className="field" type={type} value={v} placeholder={placeholder} onChange={(e) => on(e.target.value)} />
+    </Field>
+  );
+}
+
+/** Multi-line text; surrounding blank lines are dropped when the field loses focus. */
+function Area({ label, hint, v, on, placeholder }: { label: string; hint?: string; v: string; on: (v: string) => void; placeholder?: string }) {
+  return (
+    <Field label={label} hint={hint}>
+      <textarea
+        className="field min-h-32"
+        value={v}
+        placeholder={placeholder}
+        onChange={(e) => on(e.target.value)}
+        onBlur={(e) => {
+          const trimmed = e.target.value.trim();
+          if (trimmed !== e.target.value) on(trimmed);
+        }}
+      />
     </Field>
   );
 }

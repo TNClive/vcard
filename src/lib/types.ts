@@ -19,6 +19,8 @@ export type Profile = {
   email_2: string;
   website: string;
   location: string;
+  address: string;
+  address_en: string;
   avatar_url: string;
   banner_url: string;
   tags: string[];

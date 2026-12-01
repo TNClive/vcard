@@ -36,6 +36,12 @@ export const PinIcon = (p: P) => (
     <circle cx="12" cy="10" r="3" />
   </svg>
 );
+export const BuildingIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20" />
+    <path d="M8 8h3M8 12h3M8 16h3" />
+  </svg>
+);
 export const ChatIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.2-4.5A8 8 0 1 1 21 12z" />
