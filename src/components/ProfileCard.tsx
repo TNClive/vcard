@@ -67,7 +67,9 @@ export function ProfileCard({
   const nameTh = `${p.first_name_th} ${p.last_name_th}`.trim();
   const nameEn = `${p.first_name_en} ${p.last_name_en}`.trim();
   const primaryName = lang === "th" ? nameTh || nameEn : nameEn || nameTh;
-  const secondaryName = lang === "th" ? nameEn : nameTh;
+  // A profile filled in one language only falls back to that name above; don't repeat it.
+  const otherName = lang === "th" ? nameEn : nameTh;
+  const secondaryName = otherName === primaryName ? "" : otherName;
   const title = lang === "th" ? p.title_th || p.title_en : p.title_en || p.title_th;
   const company = lang === "th" ? p.company || p.company_en : p.company_en || p.company;
   const bio = lang === "th" ? p.bio || p.bio_en : p.bio_en || p.bio;
