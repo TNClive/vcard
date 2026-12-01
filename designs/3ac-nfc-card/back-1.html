@@ -13,9 +13,11 @@
   depends on:
     QRCode.create(url, { errorCorrectionLevel: "Q" })  ->  modules.size, modules.data
 
-  The code and address in this file are samples that point at the site home page. To proof a real
-  card, person.local.js (git-ignored) adds two fields to window.CARD_PERSON:
-    slug: "",                      // profile address, printed as vcard.in.th/<slug>
+  The profile address is deliberately not printed: the only web address on the card is the
+  company site on the front, and the QR code and NFC chip carry the profile link.
+
+  The code in this file is a sample that points at the site home page. To proof a real card,
+  person.local.js (git-ignored) adds one field to window.CARD_PERSON:
     qr: { size: 0, path: "" }      // the QR for https://vcard.in.th/<slug>/
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +47,6 @@
   .b1 .qr { right: 60px; top: 60px; width: 236px; height: 236px; fill: var(--ink); }
   .b1 .rule { left: 60px; right: 60px; top: 356px; height: 2px; background: var(--spectrum); }
   .b1 .how { left: 60px; top: 387px; font-size: 23px; line-height: 34px; }
-  .b1 .url { left: 560px; top: 387px; font-size: 23px; font-weight: 600; line-height: 34px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -60,22 +61,20 @@
       <svg class="qr" id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="QR code"><path d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h3v1h-3zM15 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h8v1h-8zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM14 2h2v1h-2zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h4v1h-4zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM11 7h3v1h-3zM16 7h1v1h-1zM1 8h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM11 8h6v1h-6zM18 8h1v1h-1zM20 8h5v1h-5zM1 9h1v1h-1zM3 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM16 9h3v1h-3zM24 9h1v1h-1zM2 10h8v1h-8zM11 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM22 10h3v1h-3zM4 11h2v1h-2zM7 11h2v1h-2zM11 11h1v1h-1zM13 11h3v1h-3zM18 11h1v1h-1zM23 11h1v1h-1zM0 12h2v1h-2zM4 12h3v1h-3zM9 12h1v1h-1zM12 12h1v1h-1zM14 12h6v1h-6zM21 12h1v1h-1zM23 12h2v1h-2zM1 13h2v1h-2zM4 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM16 13h3v1h-3zM21 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h2v1h-2zM9 14h2v1h-2zM13 14h2v1h-2zM16 14h1v1h-1zM18 14h2v1h-2zM22 14h3v1h-3zM1 15h1v1h-1zM4 15h1v1h-1zM7 15h8v1h-8zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h3v1h-3zM9 16h2v1h-2zM12 16h2v1h-2zM15 16h7v1h-7zM8 17h2v1h-2zM11 17h1v1h-1zM13 17h4v1h-4zM20 17h2v1h-2zM23 17h2v1h-2zM0 18h7v1h-7zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h2v1h-2zM12 19h2v1h-2zM15 19h2v1h-2zM20 19h2v1h-2zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM13 20h1v1h-1zM16 20h6v1h-6zM23 20h2v1h-2zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM10 21h3v1h-3zM14 21h2v1h-2zM19 21h4v1h-4zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM13 22h5v1h-5zM20 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM13 23h5v1h-5zM20 23h2v1h-2zM23 23h1v1h-1zM0 24h7v1h-7zM9 24h3v1h-3zM15 24h2v1h-2zM19 24h1v1h-1zM23 24h2v1h-2z"/></svg>
       <i class="rule"></i>
       <p class="how">Tap the card or scan the code<br>to save my contact.</p>
-      <p class="url" id="url">vcard.in.th</p>
     </div>
-    <figcaption><b>แบบที่ 1 ด้านหลัง</b>QR อยู่มุมขวาบนบนพื้นขาวล้วน เส้นไล่สีอยู่ตำแหน่งเดียวกับด้านหน้า ใต้เส้นบอกวิธีใช้และลิงก์โปรไฟล์</figcaption>
+    <figcaption><b>แบบที่ 1 ด้านหลัง</b>QR อยู่มุมขวาบนบนพื้นขาวล้วน เส้นไล่สีอยู่ตำแหน่งเดียวกับด้านหน้า ใต้เส้นบอกวิธีใช้ ไม่พิมพ์ลิงก์โปรไฟล์บนบัตร</figcaption>
   </figure>
 </main>
 
 <script src="person.local.js"></script>
 <script>
-// Swap in a real person's profile address and QR code when person.local.js provides them.
+// Swap in a real person's QR code when person.local.js provides one.
 (function () {
   var p = window.CARD_PERSON;
-  if (!p || !p.slug || !p.qr) return;
+  if (!p || !p.qr) return;
   var qr = document.getElementById('qr');
   qr.setAttribute('viewBox', '0 0 ' + p.qr.size + ' ' + p.qr.size);
   qr.querySelector('path').setAttribute('d', p.qr.path);
-  document.getElementById('url').textContent = 'vcard.in.th/' + p.slug;
 })();
 </script>
 </body>
