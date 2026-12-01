@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3AC (Thailand) NFC card fronts</title>
+<title>3AC (Thailand) NFC cards</title>
 <!--
-  NFC business card, front side, 6 options.
+  NFC business card for 3AC (Thailand): 6 options, front and back.
   Canvas scale: 10 px = 1 mm. Card is CR80 (85.6 x 54 mm, corner radius 3.18 mm),
   so landscape = 856 x 540 px and portrait = 540 x 856 px. Smallest text is 21 px (6 pt).
-  The 3AC logo below is a vector redraw traced from the website header for mock-up use;
+  The 3AC logo is a vector redraw traced from the website header for mock-up use;
   swap in the company's official vector file before print.
 
-  The names and contact details in this file are sample data. To proof a real person's card,
-  put a person.local.js next to this file (it is git-ignored, so private details stay out of
-  the repository):
-    window.CARD_PERSON = { first: "", last: "", role: "", mobile: "", email1: "", email2: "" };
+  Backs carry a QR code for the person's profile page and never print the profile address:
+  the only web address on a card is the company site. The QR is one <symbol>, drawn with one
+  unit per module at error correction level Q, made with the `qrcode` package this project
+  already depends on:  QRCode.create(url, { errorCorrectionLevel: "Q" })
+
+  Names, contact details and the QR in this file are sample data (the QR points at the site
+  home page). To proof a real person's card, put a person.local.js next to this file (it is
+  git-ignored, so private details stay out of the repository):
+    window.CARD_PERSON = { first: "", last: "", role: "", mobile: "", email1: "", email2: "",
+                           qr: { size: 0, path: "" } };   // QR for https://vcard.in.th/<slug>/
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,15 +39,10 @@
   dl, dt, dd, p { margin: 0; }
 
   /* ---------- presentation sheet ---------- */
-  .sheet { width: 1612px; margin: 0 auto; padding: 72px 72px 88px; }
+  .sheet { width: 1928px; margin: 0 auto; padding: 72px 72px 88px; }
   .sheet > header { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; padding-bottom: 28px; border-bottom: 1.5px solid #1d1d1b; }
   .sheet h1 { font-size: 40px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
   .sheet header p { font-size: 19px; line-height: 1.55; color: #55554f; text-align: right; }
-  .pair { display: flex; align-items: center; gap: 72px; margin-top: 64px; }
-  .pair figure { display: flex; flex-direction: column; gap: 22px; }
-  .pair figcaption { font-size: 19px; line-height: 1.5; color: #55554f; max-width: 540px; }
-  .pair figcaption b { display: block; font-size: 23px; font-weight: 600; color: #1d1d1b; }
-  .pair figure:first-child figcaption { max-width: 856px; }
 
   /* ---------- card base ---------- */
   .card { position: relative; flex: none; width: 856px; height: 540px; border-radius: 32px; overflow: hidden; background: #fff; color: var(--ink);
@@ -154,6 +155,94 @@
   .c6 .rule { left: 48px; top: 678px; width: 56px; height: 3px; background: var(--spectrum); }
   .c6 .contact { left: 48px; top: 704px; font-size: 22px; font-weight: 300; line-height: 34px; letter-spacing: -0.01em; color: #e9e9e6; }
   .c6 .contact dt { display: none; }
+
+  /* ---------- sheet: one row per design, front then back ---------- */
+  .design { margin-top: 64px; }
+  .design > h2 { font-size: 26px; font-weight: 600; }
+  .design > p { margin-top: 4px; max-width: 1100px; font-size: 19px; line-height: 1.5; color: #55554f; }
+  .faces { display: flex; align-items: flex-start; gap: 72px; margin-top: 24px; }
+  .faces figure { display: flex; flex-direction: column; gap: 14px; }
+  .faces figcaption { font-size: 17px; color: #55554f; }
+
+  /* ---------- backs: shared ---------- */
+  .card img { display: block; }
+  .card .qr { color: var(--ink); }
+
+  /* ---------- 1  back ---------- */
+  .b1 { font-family: "Archivo", sans-serif; }
+  .b1 .logo { left: 60px; top: 56px; width: 236px; }
+  .b1 .brand { left: 60px; top: 232px; }
+  .b1 .line { font-size: 40px; font-weight: 600; font-stretch: 114%; line-height: 1; letter-spacing: -0.005em; }
+  .b1 .sub { margin-top: 18px; font-size: 24px; font-weight: 500; color: #7a716c; }
+  .b1 .qr { right: 60px; top: 60px; width: 236px; height: 236px; }
+  .b1 .rule { left: 60px; right: 60px; top: 356px; height: 2px; background: var(--spectrum); }
+  .b1 .how { left: 60px; top: 387px; font-size: 23px; line-height: 34px; }
+
+  /* ---------- 2  back ---------- */
+  .b2 { font-family: "Source Sans 3", sans-serif; }
+  .b2 .logo { left: 52px; top: 62px; width: 208px; }
+  .b2 .qr { left: 52px; top: 206px; width: 284px; height: 284px; }
+  .b2 .panel { left: 0; right: 0; bottom: 0; height: 306px; background: var(--forest); color: #fff; }
+  .b2 .panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--spectrum); }
+  .b2 .panel > * { position: absolute; }
+  .b2 .line { left: 52px; top: 52px; font-family: "Source Serif 4", serif; font-size: 40px; font-weight: 600; line-height: 1.05; letter-spacing: -0.012em; }
+  .b2 .sub { left: 52px; top: 106px; font-size: 23px; color: rgba(255, 255, 255, .6); }
+  .b2 .how { left: 52px; bottom: 46px; font-size: 22px; line-height: 32px; color: rgba(255, 255, 255, .88); }
+  .b2 .nfc { right: 50px; bottom: 50px; width: 40px; height: 40px; color: rgba(255, 255, 255, .75); }
+
+  /* ---------- 3  back ---------- */
+  .b3 { font-family: "Gothic A1", sans-serif; color: #10201a; background: #f1fbf2; }
+  .b3 .bg { inset: 0; transform: scaleX(-1);
+            background:
+              radial-gradient(440px 330px at 0% 0%, rgba(255, 176, 138, .80), transparent 70%),
+              radial-gradient(560px 430px at 60% -12%, rgba(104, 230, 196, .90), transparent 70%),
+              radial-gradient(600px 480px at 106% 78%, rgba(122, 170, 255, .85), transparent 70%),
+              radial-gradient(540px 430px at 8% 116%, rgba(198, 246, 92, .95), transparent 70%); }
+  .b3 .logo { left: 56px; top: 50px; width: 176px; }
+  .b3 .say { left: 56px; top: 152px; font-family: "Unbounded", sans-serif; font-size: 60px; font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; }
+  .b3 .star { left: 262px; top: 150px; width: 34px; height: 34px; color: #fff; }
+  .b3 .meta { left: 56px; top: 404px; }
+  .b3 .co { font-size: 23px; font-weight: 700; }
+  .b3 .kr { margin-top: 6px; font-size: 21px; font-weight: 600; opacity: .7; }
+  .b3 .tile { right: 52px; top: 86px; padding: 22px; border-radius: 30px; background: rgba(255, 255, 255, .92); border: 1.5px solid #fff; box-shadow: 0 18px 40px -16px rgba(16, 32, 26, .30); }
+  .b3 .tile .qr { width: 232px; height: 232px; color: #10201a; }
+  .b3 .scan { right: 52px; top: 388px; width: 279px; text-align: center; }
+  .b3 .scan span { display: inline-block; padding: 9px 22px 8px; border-radius: 99px; background: #10201a; color: #fff; font-size: 21px; font-weight: 700; }
+
+  /* ---------- 4  back ---------- */
+  .b4 { background: #b5ec4f; color: #111; font-family: "Gothic A1", sans-serif; }
+  .b4 .dots { inset: 0; background: radial-gradient(circle, rgba(17, 17, 17, .16) 1.7px, transparent 2.2px) 0 0 / 15px 15px; -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 46%); mask-image: linear-gradient(160deg, #000 0%, transparent 46%); }
+  .b4 .badge { left: 40px; top: 46px; padding: 14px 18px 13px; border-radius: 16px; background: #fff; border: 2.5px solid #111; box-shadow: 5px 5px 0 #111; transform: rotate(-4deg); }
+  .b4 .badge img { width: 148px; }
+  .b4 .star1 { right: 52px; top: 58px; width: 58px; height: 58px; color: #111; }
+  .b4 .star2 { left: 300px; top: 176px; width: 30px; height: 30px; color: var(--red); }
+  .b4 .say { left: 40px; top: 176px; font-family: "Bricolage Grotesque", sans-serif; font-size: 108px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: .86; letter-spacing: -0.015em; text-transform: uppercase; }
+  .b4 .kr { left: 40px; top: 380px; font-family: "Black Han Sans", sans-serif; font-size: 35px; line-height: 1; }
+  .b4 .sticker { left: 115px; top: 446px; padding: 26px; border-radius: 26px; background: #fff; border: 2.5px solid #111; box-shadow: 7px 7px 0 #111; transform: rotate(-3deg); }
+  .b4 .sticker .qr { width: 252px; height: 252px; color: #111; }
+  .b4 .co { left: 40px; bottom: 40px; font-size: 22px; font-weight: 800; }
+
+  /* ---------- 5  back: the same filter seen from the other side ---------- */
+  .b5 { font-family: "Outfit", sans-serif; color: #17211c; background: linear-gradient(270deg, #fbe6da 0, #fdf3e2 296px, #fff 296px); }
+  .b5 .air { inset: 0; width: 856px; height: 540px; }
+  .b5 .logo { left: 56px; top: 58px; width: 170px; }
+  .b5 .qr { left: 268px; top: 56px; width: 208px; height: 208px; color: #17211c; }
+  .b5 .brand { left: 56px; top: 304px; }
+  .b5 .line { font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.015em; }
+  .b5 .sub { margin-top: 14px; font-size: 23px; font-weight: 300; color: #55625b; }
+  .b5 .how { left: 56px; top: 414px; font-size: 22px; font-weight: 400; line-height: 32px; }
+
+  /* ---------- 6  back ---------- */
+  .b6 { background: #0b0b0b; color: #fff; font-family: "Sora", sans-serif; }
+  .b6 .comb { inset: 0; width: 540px; height: 856px; }
+  .b6 .sheen { inset: 0; background: linear-gradient(62deg, transparent 30%, rgba(255, 255, 255, .055) 46%, transparent 62%); }
+  .b6 .logo { left: 48px; top: 56px; width: 196px; }
+  .b6 .cell { left: 105px; top: 174.5px; width: 330px; height: 380px; }
+  .b6 .qr { left: 165px; top: 259.5px; width: 210px; height: 210px; color: #0b0b0b; }
+  .b6 .brand { left: 48px; top: 604px; }
+  .b6 .line { font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
+  .b6 .sub { margin-top: 10px; font-size: 22px; font-weight: 300; color: #a9a9a6; }
+  .b6 .how { left: 48px; top: 720px; font-size: 22px; font-weight: 300; line-height: 33px; letter-spacing: -0.01em; color: #e9e9e6; }
 </style>
 </head>
 <body>
@@ -167,6 +256,12 @@
       <stop offset="68%" stop-color="#56a947"/><stop offset="75%" stop-color="#0da147"/><stop offset="88%" stop-color="#00827c"/>
       <stop offset="100%" stop-color="#0068b7"/>
     </linearGradient>
+    <linearGradient id="sp-cell" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="330" y2="0">
+      <stop offset="0%" stop-color="#e7331a"/><stop offset="5%" stop-color="#e83a17"/><stop offset="16%" stop-color="#ee762a"/>
+      <stop offset="29%" stop-color="#f6ad4a"/><stop offset="36%" stop-color="#efc056"/><stop offset="52%" stop-color="#afb84b"/>
+      <stop offset="68%" stop-color="#56a947"/><stop offset="75%" stop-color="#0da147"/><stop offset="88%" stop-color="#00827c"/>
+      <stop offset="100%" stop-color="#0068b7"/>
+    </linearGradient>
     <g id="logo-arc"><path fill="url(#sp)" d="M7.79 78 A40 40 0 1 1 80.66 45 L72.63 45 A32.2 32.2 0 1 0 17.33 78 Z"/><path fill="#e03738" d="M149.3 41 H159.2 L153.6 49 H143.2 Z"/></g>
     <path id="logo-word" fill-rule="evenodd" d="M27.4 49.5 H54 A9 9 0 0 1 63 58.5 V60.3 Q60.2 63.5 63 66.7 V68.2 A9 9 0 0 1 54 77.2 H32.6 L26.3 69.7 H52 Q53.4 69.7 53.4 68.3 V67.9 Q53.4 66.5 52 66.5 H40.3 L35.2 59.7 H52 Q53.4 59.7 53.4 58.3 V57.9 Q53.4 56.5 52 56.5 H31.6 Z M83.8 49.5 H89.4 L106.3 77.2 H61.6 Z M86.2 59.8 L90.2 69.5 H79.75 L74.1 77.2 H72.6 Z M142.3 49.5 H121 A13.85 13.85 0 0 0 121 77.2 H137.5 L143.3 69.6 H122 A6.25 6.25 0 0 1 122 57.1 H137.6 Z"/>
     <symbol id="logo" viewBox="4 21 155.5 57.2"><use href="#logo-arc"/><use href="#logo-word" fill="#231916"/></symbol>
@@ -174,20 +269,24 @@
     <symbol id="nfc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.4 9.1a4.5 4.5 0 0 1 0 5.8"/><path d="M9.5 6.5a8.5 8.5 0 0 1 0 11"/><path d="M12.6 4a12.5 12.5 0 0 1 0 16"/><path d="M15.6 1.4a16.5 16.5 0 0 1 0 21.2"/></g></symbol>
     <symbol id="phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18h2"/></g></symbol>
     <symbol id="mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="m3.8 7.8 8.2 5.8 8.2-5.8"/></g></symbol>
+    <symbol id="qr" viewBox="0 0 25 25"><path id="qr-path" fill="currentColor" shape-rendering="crispEdges" d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h3v1h-3zM15 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h8v1h-8zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM14 2h2v1h-2zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h4v1h-4zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM11 7h3v1h-3zM16 7h1v1h-1zM1 8h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM11 8h6v1h-6zM18 8h1v1h-1zM20 8h5v1h-5zM1 9h1v1h-1zM3 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM16 9h3v1h-3zM24 9h1v1h-1zM2 10h8v1h-8zM11 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM22 10h3v1h-3zM4 11h2v1h-2zM7 11h2v1h-2zM11 11h1v1h-1zM13 11h3v1h-3zM18 11h1v1h-1zM23 11h1v1h-1zM0 12h2v1h-2zM4 12h3v1h-3zM9 12h1v1h-1zM12 12h1v1h-1zM14 12h6v1h-6zM21 12h1v1h-1zM23 12h2v1h-2zM1 13h2v1h-2zM4 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM16 13h3v1h-3zM21 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h2v1h-2zM9 14h2v1h-2zM13 14h2v1h-2zM16 14h1v1h-1zM18 14h2v1h-2zM22 14h3v1h-3zM1 15h1v1h-1zM4 15h1v1h-1zM7 15h8v1h-8zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h3v1h-3zM9 16h2v1h-2zM12 16h2v1h-2zM15 16h7v1h-7zM8 17h2v1h-2zM11 17h1v1h-1zM13 17h4v1h-4zM20 17h2v1h-2zM23 17h2v1h-2zM0 18h7v1h-7zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h2v1h-2zM12 19h2v1h-2zM15 19h2v1h-2zM20 19h2v1h-2zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM13 20h1v1h-1zM16 20h6v1h-6zM23 20h2v1h-2zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM10 21h3v1h-3zM14 21h2v1h-2zM19 21h4v1h-4zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM13 22h5v1h-5zM20 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM13 23h5v1h-5zM20 23h2v1h-2zM23 23h1v1h-1zM0 24h7v1h-7zM9 24h3v1h-3zM15 24h2v1h-2zM19 24h1v1h-1zM23 24h2v1h-2z"/></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.8 7.5 4.5 11.2 12 12-7.5.8-11.2 4.5-12 12-.8-7.500-4.5-11.2-12-12 7.500-.8 11.2-4.500 12-12Z"/></symbol>
   </defs>
 </svg>
 
+
 <main class="sheet">
   <header>
-    <h1>3AC (Thailand) Co., Ltd.<br>นามบัตร NFC ด้านหน้า 6 แบบ</h1>
+    <h1>3AC (Thailand) Co., Ltd.<br>นามบัตร NFC 6 แบบ ด้านหน้าและด้านหลัง</h1>
     <p>ขนาดจริง 85.6 × 54 มม. (CR80) มุมโค้ง 3.18 มม.<br>แนวนอนและแนวตั้งอย่างละ 3 แบบ</p>
   </header>
 
-  <!-- ===== formal ===== -->
-  <section class="pair">
-    <figure>
-      <div class="card c1" id="card-1">
+  <section class="design">
+    <h2>แบบที่ 1 ทางการ แนวนอน</h2>
+    <p>พื้นขาว จัดวางตามโครงนามบัตรองค์กรแบบเกาหลี มีเส้นไล่สีจากโลโก้เป็นจุดเด่นเพียงจุดเดียว</p>
+    <div class="faces">
+      <figure>
+      <div class="card c1" id="front-1">
         <svg class="logo" viewBox="0 0 155.5 57.2"><use href="#logo"/></svg>
         <svg class="nfc"><use href="#nfc"/></svg>
         <div class="who">
@@ -205,10 +304,30 @@
           <div><dt>E</dt><dd data-f="email2">name@example.com</dd></div>
         </dl>
       </div>
-      <figcaption><b>แบบที่ 1 ทางการ แนวนอน</b>พื้นขาว จัดวางตามโครงนามบัตรองค์กรแบบเกาหลี มีเส้นไล่สีจากโลโก้เป็นจุดเด่นเพียงจุดเดียว</figcaption>
-    </figure>
-    <figure>
-      <div class="card v c2" id="card-2">
+        <figcaption>ด้านหน้า</figcaption>
+      </figure>
+      <figure>
+      <div class="card b1" id="back-1">
+        <img class="logo" src="assets/3ac-logo.svg" alt="3AC">
+        <div class="brand">
+          <p class="line">Your Best Partner</p>
+          <p class="sub">Eco-friendly filter technology</p>
+        </div>
+        <svg class="qr" role="img" aria-label="QR code"><use href="#qr"/></svg>
+        <i class="rule"></i>
+        <p class="how">Tap the card or scan the code<br>to save my contact.</p>
+      </div>
+        <figcaption>ด้านหลัง</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="design">
+    <h2>แบบที่ 2 ทางการ แนวตั้ง</h2>
+    <p>ชื่อตัว serif บนพื้นขาว คู่กับแถบเขียวป่าจากภาพหน้าเว็บ ทั้งสองด้านใช้โครงเดียวกัน</p>
+    <div class="faces">
+      <figure>
+      <div class="card v c2" id="front-2">
         <svg class="logo" viewBox="0 0 155.5 57.2"><use href="#logo"/></svg>
         <div class="who">
           <p class="name" data-f="name2">Somchai<br>Jaidee</p>
@@ -225,14 +344,30 @@
           <svg class="nfc"><use href="#nfc"/></svg>
         </div>
       </div>
-      <figcaption><b>แบบที่ 2 ทางการ แนวตั้ง</b>ชื่อตัว serif บนพื้นขาว ข้อมูลติดต่ออยู่บนแถบเขียวป่าจากภาพหน้าเว็บ</figcaption>
-    </figure>
+        <figcaption>ด้านหน้า</figcaption>
+      </figure>
+      <figure>
+      <div class="card v b2" id="back-2">
+        <img class="logo" src="assets/3ac-logo.svg" alt="3AC">
+        <svg class="qr" role="img" aria-label="QR code"><use href="#qr"/></svg>
+        <div class="panel">
+          <p class="line">Your Best Partner</p>
+          <p class="sub">Eco-friendly filter technology</p>
+          <p class="how">Tap the card or scan the code<br>to save my contact.</p>
+          <svg class="nfc"><use href="#nfc"/></svg>
+        </div>
+      </div>
+        <figcaption>ด้านหลัง</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <!-- ===== Gen Z / Korean tech ===== -->
-  <section class="pair">
-    <figure>
-      <div class="card c3" id="card-3">
+  <section class="design">
+    <h2>แบบที่ 3 Gen Z เกาหลี แนวนอน</h2>
+    <p>ขยายแถบสีของโลโก้ให้เป็น aurora ทั้งใบ ข้อมูลและ QR อยู่ในแผ่นกระจกแบบหน้าจอแอป</p>
+    <div class="faces">
+      <figure>
+      <div class="card c3" id="front-3">
         <svg class="logo" viewBox="0 0 155.5 57.2"><use href="#logo"/></svg>
         <div class="tap">
           <p>Tap your phone<span>휴대폰을 대보세요</span></p>
@@ -251,10 +386,32 @@
           <div><i><svg><use href="#mail"/></svg></i><span data-f="email2">name@example.com</span></div>
         </div>
       </div>
-      <figcaption><b>แบบที่ 3 Gen Z เกาหลี แนวนอน</b>ขยายแถบสีของโลโก้ให้เป็น aurora ทั้งใบ ข้อมูลติดต่ออยู่ในแผ่นกระจกแบบหน้าจอแอป</figcaption>
-    </figure>
-    <figure>
-      <div class="card v c4" id="card-4">
+        <figcaption>ด้านหน้า</figcaption>
+      </figure>
+      <figure>
+      <div class="card b3" id="back-3">
+        <i class="bg"></i>
+        <img class="logo" src="assets/3ac-logo.svg" alt="3AC">
+        <svg class="star"><use href="#star"/></svg>
+        <p class="say">Scan.<br>Tap.<br>Saved.</p>
+        <div class="meta">
+          <p class="co">3AC (Thailand) Co., Ltd.</p>
+          <p class="kr">쓰리에이씨 태국법인</p>
+        </div>
+        <div class="tile"><svg class="qr" role="img" aria-label="QR code"><use href="#qr"/></svg></div>
+        <p class="scan"><span>QR을 스캔하세요</span></p>
+      </div>
+        <figcaption>ด้านหลัง</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="design">
+    <h2>แบบที่ 4 Gen Z เกาหลี แนวตั้ง</h2>
+    <p>เขียว lime ของแบรนด์กับตัวอักษรหนาแบบโปสเตอร์ ข้อมูลติดต่อเป็นตั๋ว QR เป็นสติกเกอร์</p>
+    <div class="faces">
+      <figure>
+      <div class="card v c4" id="front-4">
         <i class="dots"></i>
         <div class="badge"><svg viewBox="0 0 155.5 57.2"><use href="#logo"/></svg></div>
         <svg class="star1"><use href="#star"/></svg>
@@ -278,14 +435,30 @@
           <svg x="54" y="54" width="48" height="48" color="#fff"><use href="#nfc"/></svg>
         </svg>
       </div>
-      <figcaption><b>แบบที่ 4 Gen Z เกาหลี แนวตั้ง</b>เขียว lime ของแบรนด์กับตัวอักษรหนาแบบโปสเตอร์ ข้อมูลติดต่อเป็นตั๋ว มีสติกเกอร์บอกจุดแตะ</figcaption>
-    </figure>
+        <figcaption>ด้านหน้า</figcaption>
+      </figure>
+      <figure>
+      <div class="card v b4" id="back-4">
+        <i class="dots"></i>
+        <div class="badge"><img src="assets/3ac-logo.svg" alt="3AC"></div>
+        <svg class="star1"><use href="#star"/></svg>
+        <svg class="star2"><use href="#star"/></svg>
+        <p class="say">Scan<br>or tap</p>
+        <p class="kr">QR을 스캔하세요</p>
+        <div class="sticker"><svg class="qr" role="img" aria-label="QR code"><use href="#qr"/></svg></div>
+        <p class="co">3AC (Thailand) Co., Ltd.</p>
+      </div>
+        <figcaption>ด้านหลัง</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <!-- ===== free ===== -->
-  <section class="pair">
-    <figure>
-      <div class="card c5" id="card-5">
+  <section class="design">
+    <h2>แบบที่ 5 อิสระ แนวนอน</h2>
+    <p>ฝุ่น PM2.5 (สีตามระดับ AQI ซึ่งตรงกับแถบสีโลโก้) ถูกดักไว้ที่แผ่นกรองจีบ ด้านหลังคือแผ่นกรองเดียวกันเมื่อมองจากอีกฝั่ง</p>
+    <div class="faces">
+      <figure>
+      <div class="card c5" id="front-5">
         <svg class="air" viewBox="0 0 856 540" id="air"></svg>
         <svg class="logo" viewBox="0 0 155.5 57.2"><use href="#logo"/></svg>
         <svg class="nfc"><use href="#nfc"/></svg>
@@ -300,10 +473,30 @@
           <div><dt>E</dt><dd data-f="email2">name@example.com</dd></div>
         </dl>
       </div>
-      <figcaption><b>แบบที่ 5 อิสระ แนวนอน</b>ฝุ่น PM2.5 (สีตามระดับ AQI ซึ่งตรงกับแถบสีโลโก้) ถูกดักไว้ที่แผ่นกรองจีบ ฝั่งข้อมูลติดต่อคืออากาศสะอาด</figcaption>
-    </figure>
-    <figure>
-      <div class="card v c6" id="card-6">
+        <figcaption>ด้านหน้า</figcaption>
+      </figure>
+      <figure>
+      <div class="card b5" id="back-5">
+        <svg class="air" viewBox="0 0 856 540" id="air-back"></svg>
+        <img class="logo" src="assets/3ac-logo.svg" alt="3AC">
+        <svg class="qr" role="img" aria-label="QR code"><use href="#qr"/></svg>
+        <div class="brand">
+          <p class="line">Your Best Partner</p>
+          <p class="sub">Eco-friendly filter technology</p>
+        </div>
+        <p class="how">Tap the card or scan the code<br>to save my contact.</p>
+      </div>
+        <figcaption>ด้านหลัง</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="design">
+    <h2>แบบที่ 6 อิสระ แนวตั้ง</h2>
+    <p>ดำด้านลายรังผึ้งของ activated carbon ช่องที่ติดสีคือโมเลกุลที่ถูกดูดซับ QR อยู่ในช่องสีขาวช่องเดียว เหมาะกับงาน spot UV</p>
+    <div class="faces">
+      <figure>
+      <div class="card v c6" id="front-6">
         <svg class="comb" viewBox="0 0 540 856" id="comb"></svg>
         <i class="sheen"></i>
         <svg class="logo" viewBox="0 0 155.5 57.2"><use href="#logo-white"/></svg>
@@ -320,8 +513,24 @@
           <div><dt>E</dt><dd data-f="email2">name@example.com</dd></div>
         </dl>
       </div>
-      <figcaption><b>แบบที่ 6 อิสระ แนวตั้ง</b>ดำด้านลายรังผึ้งของ activated carbon ช่องที่ติดสีคือโมเลกุลที่ถูกดูดซับ เหมาะกับงาน spot UV</figcaption>
-    </figure>
+        <figcaption>ด้านหน้า</figcaption>
+      </figure>
+      <figure>
+      <div class="card v b6" id="back-6">
+        <svg class="comb" viewBox="0 0 540 856" id="comb-back"></svg>
+        <i class="sheen"></i>
+        <img class="logo" src="assets/3ac-logo-white.svg" alt="3AC">
+        <svg class="cell" viewBox="0 0 330 380"><polygon points="326.1,97 326.1,283 165,376 3.9,283 3.9,97 165,4" fill="#fff" stroke="url(#sp-cell)" stroke-width="5" stroke-linejoin="round"/></svg>
+        <svg class="qr" role="img" aria-label="QR code"><use href="#qr"/></svg>
+        <div class="brand">
+          <p class="line">Your Best Partner</p>
+          <p class="sub">Eco-friendly filter technology</p>
+        </div>
+        <p class="how">Tap the card or scan the code<br>to save my contact.</p>
+      </div>
+        <figcaption>ด้านหลัง</figcaption>
+      </figure>
+    </div>
   </section>
 </main>
 
@@ -337,10 +546,14 @@
     if (k === 'name2') { n.textContent = ''; n.append(p.first, document.createElement('br'), p.last); }
     else if (v[k]) n.textContent = v[k];
   });
+  if (p.qr) {
+    document.getElementById('qr').setAttribute('viewBox', '0 0 ' + p.qr.size + ' ' + p.qr.size);
+    document.getElementById('qr-path').setAttribute('d', p.qr.path);
+  }
 })();
 </script>
 <script>
-// Deterministic artwork for cards 5 and 6 (same output on every load).
+// Deterministic artwork for designs 5 and 6 (same output on every load).
 (function () {
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var STOPS = [[0, [232, 58, 23]], [.16, [238, 118, 42]], [.29, [246, 173, 74]], [.36, [239, 192, 86]], [.52, [175, 184, 75]], [.68, [86, 169, 71]], [.75, [13, 161, 71]], [.88, [0, 130, 124]], [1, [0, 104, 183]]];
@@ -354,32 +567,43 @@
   var NS = 'http://www.w3.org/2000/svg';
   function el(parent, tag, attrs) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; }
 
-  // Card 5: dust drifting right and caught on the face of a pleated filter.
-  var air = document.getElementById('air'), r = rng(305), FACE = 296, DEPTH = 52;
-  for (var i = 0; i < 430; i++) {
-    var caught = i < 150;                                   // crust against the filter face
-    var x = caught ? FACE - 3 - Math.pow(r(), 2.2) * 46 : Math.pow(r(), .8) * (FACE - 14);
-    var y = r() * 560 - 10;
-    var rad = caught ? 1.4 + r() * 3.4 : 1.2 + Math.pow(r(), 2.4) * 9;
-    el(air, 'circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: rad.toFixed(1), fill: spectrum(x / FACE * .40), opacity: (caught ? .55 + r() * .45 : .30 + r() * .55).toFixed(2) });
+  // Design 5: dust drifting right and caught on the face of a pleated filter.
+  // The back is the same drawing mirrored, as if the card were see-through.
+  function drawAir(svg, mirrored) {
+    var g = el(svg, 'g', mirrored ? { transform: 'translate(856,0) scale(-1,1)' } : {});
+    var r = rng(305), FACE = 296, DEPTH = 52;
+    for (var i = 0; i < 430; i++) {
+      var caught = i < 150;                                   // crust against the filter face
+      var x = caught ? FACE - 3 - Math.pow(r(), 2.2) * 46 : Math.pow(r(), .8) * (FACE - 14);
+      var y = r() * 560 - 10;
+      var rad = caught ? 1.4 + r() * 3.4 : 1.2 + Math.pow(r(), 2.4) * 9;
+      el(g, 'circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: rad.toFixed(1), fill: spectrum(x / FACE * .40), opacity: (caught ? .55 + r() * .45 : .30 + r() * .55).toFixed(2) });
+    }
+    var pts = [];
+    for (var py = -9, k = 0; py <= 549; py += 9, k++) pts.push((k % 2 ? FACE + DEPTH - 3 : FACE + 3) + ',' + py);
+    el(g, 'polyline', { points: pts.join(' '), fill: 'none', stroke: '#1f9a50', 'stroke-width': 2.2, 'stroke-linejoin': 'round' });
+    el(g, 'line', { x1: FACE, y1: -5, x2: FACE, y2: 545, stroke: '#0f6e3a', 'stroke-width': 3 });
+    el(g, 'line', { x1: FACE + DEPTH, y1: -5, x2: FACE + DEPTH, y2: 545, stroke: '#0f6e3a', 'stroke-width': 3 });
   }
-  var pts = [];
-  for (var py = -9, k = 0; py <= 549; py += 9, k++) pts.push((k % 2 ? FACE + DEPTH - 3 : FACE + 3) + ',' + py);
-  el(air, 'polyline', { points: pts.join(' '), fill: 'none', stroke: '#1f9a50', 'stroke-width': 2.2, 'stroke-linejoin': 'round' });
-  el(air, 'line', { x1: FACE, y1: -5, x2: FACE, y2: 545, stroke: '#0f6e3a', 'stroke-width': 3 });
-  el(air, 'line', { x1: FACE + DEPTH, y1: -5, x2: FACE + DEPTH, y2: 545, stroke: '#0f6e3a', 'stroke-width': 3 });
+  drawAir(document.getElementById('air'), false);
+  drawAir(document.getElementById('air-back'), true);
 
-  // Card 6: honeycomb lattice with a trail of lit cells.
-  var comb = document.getElementById('comb'), q = rng(77), R = 27, W = Math.sqrt(3) * R;
-  function hex(cx, cy, s) { var p = []; for (var a = 0; a < 6; a++) { var t = Math.PI / 180 * (60 * a - 30); p.push((cx + s * Math.cos(t)).toFixed(1) + ',' + (cy + s * Math.sin(t)).toFixed(1)); } return p.join(' '); }
-  var lit = [];
-  for (var row = -1; row * R * 1.5 < 900; row++) for (var col = -1; col * W < 600; col++) {
-    var cx = col * W + (row % 2 ? W / 2 : 0), cy = row * R * 1.5;
-    el(comb, 'polygon', { points: hex(cx, cy, R), fill: 'none', stroke: '#222221', 'stroke-width': 1.3 });
-    var d = Math.abs((cy - 300) + (cx - 270) * .42);          // distance from a shallow diagonal through the upper half
-    if (cy > 160 && cy < 440 && q() < Math.max(0, .92 - d / 86)) lit.push([cx, cy, d]);
+  // Design 6: honeycomb lattice. The front has a trail of lit cells; the back shifts the
+  // lattice sideways so one cell sits dead centre under the white QR cell.
+  function drawComb(svg, dx, trail) {
+    var q = rng(77), R = 27, W = Math.sqrt(3) * R;
+    function hex(cx, cy, s) { var p = []; for (var a = 0; a < 6; a++) { var t = Math.PI / 180 * (60 * a - 30); p.push((cx + s * Math.cos(t)).toFixed(1) + ',' + (cy + s * Math.sin(t)).toFixed(1)); } return p.join(' '); }
+    var lit = [];
+    for (var row = -1; row * R * 1.5 < 900; row++) for (var col = -2; col * W < 620; col++) {
+      var cx = col * W + (row % 2 ? W / 2 : 0) + dx, cy = row * R * 1.5;
+      el(svg, 'polygon', { points: hex(cx, cy, R), fill: 'none', stroke: '#222221', 'stroke-width': 1.3 });
+      var d = Math.abs((cy - 300) + (cx - 270) * .42);          // distance from a shallow diagonal through the upper half
+      if (trail && cy > 160 && cy < 440 && q() < Math.max(0, .92 - d / 86)) lit.push([cx, cy, d]);
+    }
+    lit.forEach(function (c) { el(svg, 'polygon', { points: hex(c[0], c[1], R - 4), fill: spectrum(c[0] / 540), opacity: (c[2] < 30 ? .95 : .30).toFixed(2) }); });
   }
-  lit.forEach(function (c) { el(comb, 'polygon', { points: hex(c[0], c[1], R - 4), fill: spectrum(c[0] / 540), opacity: (c[2] < 30 ? .95 : .30).toFixed(2) }); });
+  drawComb(document.getElementById('comb'), 0, true);
+  drawComb(document.getElementById('comb-back'), 12.8, false);
 })();
 </script>
 </body>
