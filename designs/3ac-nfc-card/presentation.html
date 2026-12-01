@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3AC (Thailand) NFC card proposal</title>
 <!--
-  Client presentation: A4 portrait, three pages, two designs per page, each shown front and back
-  at actual card size (85.6 x 54 mm). Print to PDF at 100% with background graphics on.
+  Client presentation: A4 portrait, six pages, one design per page, shown front and back and
+  enlarged (landscape cards 150 mm wide, portrait cards 84 mm wide; the real card is 85.6 x 54 mm).
+  Print to PDF at 100% with background graphics on.
 
   The card pictures are the PNG proofs in exports/ (git-ignored), rendered from cards.html with
   a real person's details loaded from person.local.js. Render those first; this file only lays
@@ -22,7 +23,7 @@
   body { background: #cfd0cc; color: #1d1d1b; font-family: "IBM Plex Sans Thai", sans-serif; -webkit-font-smoothing: antialiased; }
   img { display: block; }
 
-  .page { display: flex; flex-direction: column; width: 210mm; height: 297mm; margin: 8mm auto; padding: 13mm 16mm 11mm; background: #f0f1ee; overflow: hidden; break-after: page; }
+  .page { display: flex; flex-direction: column; width: 210mm; height: 297mm; margin: 8mm auto; padding: 13mm 16mm 14mm; background: #f0f1ee; overflow: hidden; break-after: page; }
   .page:last-child { break-after: auto; }
   @media print { body { background: none; } .page { margin: 0; } }
 
@@ -30,115 +31,99 @@
   .top b { font-weight: 600; }
   .top span:last-child { font-variant-numeric: tabular-nums; }
 
-  .group { margin-top: 9mm; }
-  .group h1 { font-size: 22pt; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-  .group p { margin-top: .6mm; font-size: 10.5pt; color: #55554f; }
+  .text { margin-top: 9mm; }
+  .text h1 { font-size: 22pt; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+  .text h1 span { font-weight: 400; color: #55554f; }
+  .text .mood { margin-top: .6mm; font-size: 10.5pt; color: #55554f; }
+  .text p:last-child { margin-top: 3mm; max-width: 160mm; font-size: 10.5pt; line-height: 1.6; color: #3d3d39; }
 
-  .design h2 { font-size: 15pt; font-weight: 600; line-height: 1.3; }
-  .design h2 span { font-weight: 400; color: #55554f; }
-  .design .text p { margin-top: 1.2mm; font-size: 10pt; line-height: 1.6; color: #3d3d39; }
-  .faces { display: grid; gap: 6.8mm; }
-  .faces img { width: 100%; border-radius: 3.2mm; box-shadow: 0 .4mm .6mm rgba(20, 24, 20, .10), 0 1.6mm 3mm rgba(20, 24, 20, .18); }
-  .faces figcaption { margin-top: 2.6mm; font-size: 8.5pt; color: #55554f; }
-
-  .land { margin-top: 11mm; }
-  .land .text p { max-width: 150mm; }
-  .land .faces { grid-template-columns: 85.6mm 85.6mm; margin-top: 5mm; }
-
-  .port { display: grid; grid-template-columns: 114.8mm 1fr; column-gap: 9mm; align-items: start; margin-top: 18mm; }
-  .port .faces { grid-template-columns: 54mm 54mm; }
-  .port .text { padding-top: 1mm; }
-
-  .foot { margin-top: auto; padding-top: 2.6mm; border-top: .2mm solid #b9bab5; font-size: 7.5pt; line-height: 1.6; color: #6c6c66; }
+  /* a CSS filter would make the PDF renderer flatten each card to 300 dpi, so the shadow is a box-shadow */
+  .faces { display: grid; margin: auto; }
+  .faces img { width: 100%; border-radius: 3.74%/5.93%; box-shadow: 0 .5mm .8mm rgba(20, 24, 20, .10), 0 2.2mm 4mm rgba(20, 24, 20, .18); }
+  .faces figcaption { margin-top: 2.8mm; font-size: 9pt; color: #55554f; }
+  .land .faces { grid-template-columns: 150mm; row-gap: 7mm; }
+  .port .faces { grid-template-columns: 84mm 84mm; column-gap: 10mm; }
+  .port .faces img { border-radius: 5.93%/3.74%; }
 </style>
 </head>
 <body>
 
-<section class="page">
-  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>1 / 3</span></header>
-  <div class="group">
-    <h1>แบบทางการ</h1>
-    <p>เรียบง่าย เป็นทางการ ดูน่าเชื่อถือ</p>
+<section class="page land">
+  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>1 / 6</span></header>
+  <div class="text">
+    <h1>แบบที่ 1 <span>ทางการ แนวนอน</span></h1>
+    <p class="mood">เรียบง่าย เป็นทางการ ดูน่าเชื่อถือ</p>
+    <p>พื้นขาว จัดวางตามโครงนามบัตรองค์กรแบบเกาหลี ใช้เส้นไล่สีจากโลโก้เป็นจุดเด่นเพียงจุดเดียว ทั้งด้าน&#8288;หน้าและด้าน&#8288;หลังวางเส้นไว้ตำแหน่งเดียวกัน</p>
   </div>
-  <section class="design land">
-    <div class="text">
-      <h2>แบบที่ 1 <span>แนวนอน</span></h2>
-      <p>พื้นขาว จัดวางตามโครงนามบัตรองค์กรแบบเกาหลี ใช้เส้นไล่สีจากโลโก้เป็นจุดเด่นเพียงจุดเดียว ทั้งด้าน&#8288;หน้าและด้านหลังวางเส้นไว้ตำแหน่งเดียวกัน</p>
-    </div>
-    <div class="faces">
-      <figure><img src="exports/01-formal-landscape-front.png" alt="แบบที่ 1 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
-      <figure><img src="exports/01-formal-landscape-back.png" alt="แบบที่ 1 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
-    </div>
-  </section>
-  <section class="design port">
-    <div class="faces">
-      <figure><img src="exports/02-formal-portrait-front.png" alt="แบบที่ 2 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
-      <figure><img src="exports/02-formal-portrait-back.png" alt="แบบที่ 2 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
-    </div>
-    <div class="text">
-      <h2>แบบที่ 2 <span>แนวตั้ง</span></h2>
-      <p>ชื่อใช้ตัวอักษรแบบ serif บนพื้นขาว คู่กับแถบสีเขียวป่าจากภาพหน้าเว็บไซต์ของบริษัท ทั้งสองด้านใช้โครงเดียวกัน ด้านหลังวาง QR ไว้บนพื้นขาวเพื่อให้สแกน&#8288;ง่าย</p>
-    </div>
-  </section>
-  <footer class="foot">ภาพบัตรแสดงขนาดเท่าของจริง 85.6 × 54 มม. เมื่อพิมพ์ A4 ที่ 100% ทุกแบบมีชิป NFC และ QR ด้านหลังสำหรับบันทึกรายชื่อ<br>ตำแหน่งงานและข้อความบนบัตรเป็นตัวอย่างเพื่อการนำเสนอ ปรับแก้ได้ก่อนผลิตจริง โลโก้ในแบบร่างวาดขึ้นเพื่อการนำเสนอ งานผลิตจริงใช้ไฟล์โลโก้ทางการของบริษัท</footer>
+  <div class="faces">
+    <figure><img src="exports/01-formal-landscape-front.png" alt="แบบที่ 1 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
+    <figure><img src="exports/01-formal-landscape-back.png" alt="แบบที่ 1 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
+  </div>
 </section>
 
-<section class="page">
-  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>2 / 3</span></header>
-  <div class="group">
-    <h1>แบบทันสมัย Gen Z</h1>
-    <p>ทันสมัย มีกลิ่นอายเกาหลี เน้นเทคโนโลยี</p>
+<section class="page port">
+  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>2 / 6</span></header>
+  <div class="text">
+    <h1>แบบที่ 2 <span>ทางการ แนวตั้ง</span></h1>
+    <p class="mood">เรียบง่าย เป็นทางการ ดูน่าเชื่อถือ</p>
+    <p>ชื่อใช้ตัวอักษรแบบ serif บนพื้นขาว คู่กับแถบสีเขียวป่าจากภาพหน้าเว็บไซต์ของบริษัท ทั้งสองด้านใช้โครงเดียวกัน ด้านหลังวาง QR ไว้บนพื้นขาวเพื่อให้สแกน&#8288;ง่าย</p>
   </div>
-  <section class="design land">
-    <div class="text">
-      <h2>แบบที่ 3 <span>แนวนอน</span></h2>
-      <p>ขยายแถบสีของโลโก้ให้เป็นพื้น aurora ทั้งใบ จัดข้อมูลติดต่อและ QR ไว้ในแผ่นกระจกแบบหน้าจอแอป พร้อมข้อความภาษาเกาหลีกำกับ</p>
-    </div>
-    <div class="faces">
-      <figure><img src="exports/03-genz-landscape-front.png" alt="แบบที่ 3 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
-      <figure><img src="exports/03-genz-landscape-back.png" alt="แบบที่ 3 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
-    </div>
-  </section>
-  <section class="design port">
-    <div class="faces">
-      <figure><img src="exports/04-genz-portrait-front.png" alt="แบบที่ 4 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
-      <figure><img src="exports/04-genz-portrait-back.png" alt="แบบที่ 4 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
-    </div>
-    <div class="text">
-      <h2>แบบที่ 4 <span>แนวตั้ง</span></h2>
-      <p>สีเขียว lime ของแบรนด์กับตัวอักษรหนาแบบโปสเตอร์ ด้านหน้าจัดข้อมูลติดต่อเป็นตั๋วพร้อมสติกเกอร์บอกจุด&#8288;แตะ ด้านหลังวาง QR เป็นสติกเกอร์ขนาด&#8288;ใหญ่</p>
-    </div>
-  </section>
-  <footer class="foot">ภาพบัตรแสดงขนาดเท่าของจริง 85.6 × 54 มม. เมื่อพิมพ์ A4 ที่ 100% ทุกแบบมีชิป NFC และ QR ด้านหลังสำหรับบันทึกรายชื่อ<br>ตำแหน่งงานและข้อความบนบัตรเป็นตัวอย่างเพื่อการนำเสนอ ปรับแก้ได้ก่อนผลิตจริง โลโก้ในแบบร่างวาดขึ้นเพื่อการนำเสนอ งานผลิตจริงใช้ไฟล์โลโก้ทางการของบริษัท</footer>
+  <div class="faces">
+    <figure><img src="exports/02-formal-portrait-front.png" alt="แบบที่ 2 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
+    <figure><img src="exports/02-formal-portrait-back.png" alt="แบบที่ 2 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
+  </div>
 </section>
 
-<section class="page">
-  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>3 / 3</span></header>
-  <div class="group">
-    <h1>แบบอิสระ</h1>
-    <p>เล่าเรื่องจากผลิตภัณฑ์ของ 3AC</p>
+<section class="page land">
+  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>3 / 6</span></header>
+  <div class="text">
+    <h1>แบบที่ 3 <span>ทันสมัย แนวนอน</span></h1>
+    <p class="mood">ทันสมัย มีกลิ่นอายเกาหลี เน้นเทคโนโลยี</p>
+    <p>ขยายแถบสีของโลโก้ให้เป็นพื้น aurora ทั้งใบ จัดข้อมูลติดต่อและ QR ไว้ในแผ่นกระจกแบบหน้าจอแอป พร้อมข้อความภาษาเกาหลีกำกับ</p>
   </div>
-  <section class="design land">
-    <div class="text">
-      <h2>แบบที่ 5 <span>แนวนอน</span></h2>
-      <p>ฝุ่น PM2.5 ถูกดักไว้ที่แผ่นกรองจีบ ฝั่งข้อมูลติดต่อคืออากาศสะอาด สีของฝุ่นไล่ตามระดับ AQI ซึ่งตรงกับแถบสีของโลโก้ ด้านหลังคือแผ่นกรองเดียวกันเมื่อมองจากอีกฝั่ง</p>
-    </div>
-    <div class="faces">
-      <figure><img src="exports/05-free-landscape-front.png" alt="แบบที่ 5 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
-      <figure><img src="exports/05-free-landscape-back.png" alt="แบบที่ 5 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
-    </div>
-  </section>
-  <section class="design port">
-    <div class="faces">
-      <figure><img src="exports/06-free-portrait-front.png" alt="แบบที่ 6 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
-      <figure><img src="exports/06-free-portrait-back.png" alt="แบบที่ 6 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
-    </div>
-    <div class="text">
-      <h2>แบบที่ 6 <span>แนวตั้ง</span></h2>
-      <p>พื้นดำด้านลายรังผึ้งของ activated carbon ช่องที่มีสีคือโมเลกุลที่ถูกดูด&#8288;ซับ ด้านหลังวาง QR ไว้ในช่องสีขาวเพียง&#8288;ช่องเดียว เหมาะกับงานเคลือบ spot&nbsp;UV</p>
-    </div>
-  </section>
-  <footer class="foot">ภาพบัตรแสดงขนาดเท่าของจริง 85.6 × 54 มม. เมื่อพิมพ์ A4 ที่ 100% ทุกแบบมีชิป NFC และ QR ด้านหลังสำหรับบันทึกรายชื่อ<br>ตำแหน่งงานและข้อความบนบัตรเป็นตัวอย่างเพื่อการนำเสนอ ปรับแก้ได้ก่อนผลิตจริง โลโก้ในแบบร่างวาดขึ้นเพื่อการนำเสนอ งานผลิตจริงใช้ไฟล์โลโก้ทางการของบริษัท</footer>
+  <div class="faces">
+    <figure><img src="exports/03-genz-landscape-front.png" alt="แบบที่ 3 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
+    <figure><img src="exports/03-genz-landscape-back.png" alt="แบบที่ 3 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
+  </div>
+</section>
+
+<section class="page port">
+  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>4 / 6</span></header>
+  <div class="text">
+    <h1>แบบที่ 4 <span>ทันสมัย แนวตั้ง</span></h1>
+    <p class="mood">ทันสมัย มีกลิ่นอายเกาหลี เน้นเทคโนโลยี</p>
+    <p>สีเขียว lime ของแบรนด์กับตัวอักษรหนาแบบโปสเตอร์ ด้านหน้าจัดข้อมูลติดต่อเป็นตั๋วพร้อมสติกเกอร์บอกจุด&#8288;แตะ ด้านหลังวาง QR เป็นสติกเกอร์ขนาด&#8288;ใหญ่</p>
+  </div>
+  <div class="faces">
+    <figure><img src="exports/04-genz-portrait-front.png" alt="แบบที่ 4 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
+    <figure><img src="exports/04-genz-portrait-back.png" alt="แบบที่ 4 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
+  </div>
+</section>
+
+<section class="page land">
+  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>5 / 6</span></header>
+  <div class="text">
+    <h1>แบบที่ 5 <span>อิสระ แนวนอน</span></h1>
+    <p class="mood">เล่าเรื่องจากผลิตภัณฑ์ของ 3AC</p>
+    <p>ฝุ่น PM2.5 ถูกดักไว้ที่แผ่นกรองจีบ ฝั่งข้อมูลติดต่อคืออากาศสะอาด สีของฝุ่นไล่ตามระดับ AQI ซึ่งตรงกับแถบสีของโลโก้ ด้านหลังคือแผ่นกรองเดียวกันเมื่อมองจากอีกฝั่ง</p>
+  </div>
+  <div class="faces">
+    <figure><img src="exports/05-free-landscape-front.png" alt="แบบที่ 5 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
+    <figure><img src="exports/05-free-landscape-back.png" alt="แบบที่ 5 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
+  </div>
+</section>
+
+<section class="page port">
+  <header class="top"><span><b>3AC (Thailand) Co., Ltd.</b>&ensp;แบบนามบัตร NFC</span><span>6 / 6</span></header>
+  <div class="text">
+    <h1>แบบที่ 6 <span>อิสระ แนวตั้ง</span></h1>
+    <p class="mood">เล่าเรื่องจากผลิตภัณฑ์ของ 3AC</p>
+    <p>พื้นดำด้านลายรังผึ้งของ activated carbon ช่องที่มีสีคือโมเลกุลที่ถูกดูด&#8288;ซับ ด้านหลังวาง QR ไว้ในช่องสีขาวเพียง&#8288;ช่องเดียว เหมาะกับงานเคลือบ spot&nbsp;UV</p>
+  </div>
+  <div class="faces">
+    <figure><img src="exports/06-free-portrait-front.png" alt="แบบที่ 6 ด้านหน้า"><figcaption>ด้านหน้า</figcaption></figure>
+    <figure><img src="exports/06-free-portrait-back.png" alt="แบบที่ 6 ด้านหลัง"><figcaption>ด้านหลัง</figcaption></figure>
+  </div>
 </section>
 
 </body>
