@@ -6,6 +6,8 @@ import { getBrowserSupabase, supabaseConfigured } from "@/lib/supabase";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"link" | "password">("link");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -35,6 +37,31 @@ export default function LoginPage() {
     } else {
       setStatus("sent");
     }
+  };
+
+  const signInWithPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+    setError("");
+    const { error } = await getBrowserSupabase().auth.signInWithPassword({ email, password });
+    if (error) {
+      setStatus("error");
+      setError(
+        error.message === "Invalid login credentials"
+          ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+          : error.message === "Email not confirmed"
+            ? "อีเมลนี้ยังไม่ได้ยืนยัน"
+            : error.message,
+      );
+      return;
+    }
+    window.location.replace("/dashboard/");
+  };
+
+  const switchMode = (next: "link" | "password") => {
+    setMode(next);
+    setStatus("idle");
+    setError("");
   };
 
   const google = async () => {
@@ -72,7 +99,7 @@ export default function LoginPage() {
           <div className="my-4 flex items-center gap-3 text-[12px] text-muted">
             <span className="h-px flex-1 bg-line-soft" /> หรือ <span className="h-px flex-1 bg-line-soft" />
           </div>
-          <form onSubmit={sendLink} className="flex flex-col gap-2">
+          <form onSubmit={mode === "password" ? signInWithPassword : sendLink} className="flex flex-col gap-2">
             <label htmlFor="email" className="text-[13px] font-semibold">
               อีเมล
             </label>
@@ -86,10 +113,39 @@ export default function LoginPage() {
               className="field"
               placeholder="you@example.com"
             />
+            {mode === "password" && (
+              <>
+                <label htmlFor="password" className="mt-2 text-[13px] font-semibold">
+                  รหัสผ่าน
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="field"
+                />
+              </>
+            )}
             <button type="submit" disabled={status === "sending"} className="btn-primary mt-2 disabled:opacity-60">
-              {status === "sending" ? "กำลังส่ง…" : "ส่งลิงก์เข้าสู่ระบบ"}
+              {mode === "password"
+                ? status === "sending"
+                  ? "กำลังเข้าสู่ระบบ…"
+                  : "เข้าสู่ระบบ"
+                : status === "sending"
+                  ? "กำลังส่ง…"
+                  : "ส่งลิงก์เข้าสู่ระบบ"}
             </button>
           </form>
+          <button
+            type="button"
+            onClick={() => switchMode(mode === "password" ? "link" : "password")}
+            className="mt-3 self-center text-[13px] text-ink-3 underline underline-offset-2"
+          >
+            {mode === "password" ? "เข้าสู่ระบบด้วยลิงก์ทางอีเมลแทน" : "เข้าสู่ระบบด้วยรหัสผ่าน"}
+          </button>
         </>
       )}
       {error && <p className="mt-3 text-[13px] text-flame">{error}</p>}
