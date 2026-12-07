@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { ProfileCard } from "@/components/ProfileCard";
+import { DEFAULT_LANG, LANGS, fullName, localize } from "@/lib/i18n";
 import { getProfile, getSlugParams } from "@/lib/profiles";
 import { SITE_URL } from "@/lib/site";
 
@@ -19,15 +20,13 @@ function absolute(url: string) {
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const data = await getProfile(slug);
-  if (!data) return { title: "ไม่พบโปรไฟล์", robots: { index: false } };
+  if (!data) return { title: "Profile not found", robots: { index: false } };
 
   const p = data.profile;
-  const nameEn = `${p.first_name_en} ${p.last_name_en}`.trim();
-  const nameTh = `${p.first_name_th} ${p.last_name_th}`.trim();
-  const name = nameEn || nameTh;
-  const title = [name, p.title_en || p.title_th].filter(Boolean).join(" · ");
-  const ogTitle = [name, p.company_en || p.company].filter(Boolean).join(" — ");
-  const description = p.tagline || p.bio.slice(0, 160);
+  const t = localize(p, DEFAULT_LANG);
+  const title = [t.name, t.title].filter(Boolean).join(" · ");
+  const ogTitle = [t.name, t.company].filter(Boolean).join(" — ");
+  const description = p.tagline || t.bio.slice(0, 160);
   const url = `${SITE_URL}/${p.slug}/`;
   const images = p.avatar_url ? [absolute(p.avatar_url)] : undefined;
 
@@ -46,6 +45,7 @@ export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
   if (!data) notFound();
 
   const p = data.profile;
+  const t = localize(p, DEFAULT_LANG);
   const shareUrl = `${SITE_URL}/${p.slug}/`;
   const qrSvg = await QRCode.toString(shareUrl, {
     type: "svg",
@@ -58,11 +58,11 @@ export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: `${p.first_name_en} ${p.last_name_en}`.trim() || `${p.first_name_th} ${p.last_name_th}`.trim(),
-    alternateName: [`${p.first_name_th} ${p.last_name_th}`.trim(), p.nickname].filter(Boolean),
-    jobTitle: p.title_en || p.title_th || undefined,
-    worksFor: p.company_en || p.company ? { "@type": "Organization", name: p.company_en || p.company } : undefined,
-    description: p.bio_en || p.bio || undefined,
+    name: t.name,
+    alternateName: [...new Set([...LANGS.map((l) => fullName(p, l)), p.nickname])].filter((n) => n && n !== t.name),
+    jobTitle: t.title || undefined,
+    worksFor: t.company ? { "@type": "Organization", name: t.company } : undefined,
+    description: t.bio || undefined,
     image: p.avatar_url ? absolute(p.avatar_url) : undefined,
     url: shareUrl,
     sameAs: data.socials.map((s) => s.url),

@@ -30,13 +30,15 @@
 | `src/app/login`, `src/app/dashboard` | Login (Magic link / Google) และฟอร์มแก้ไข |
 | `src/lib/profiles.ts` | ดึงข้อมูลตอน build |
 | `supabase/migrations/0001_init.sql` | Tables, RLS, bucket `avatars` |
+| `supabase/migrations/0002_i18n_banner.sql` | คอลัมน์ `i18n` (ZH/JA/KO) และ `banner_style` (พื้นหลังส่วนหัว) |
+| `src/lib/i18n.ts`, `src/lib/banners.ts` | ภาษาของการ์ด (ค่าเริ่มต้น EN) และ preset พื้นหลัง |
 | `supabase/functions/trigger-rebuild` | Edge Function สั่ง GitHub rebuild |
 | `.github/workflows/deploy.yml` | Build + deploy GitHub Pages |
 
 ## ตั้งค่าครั้งแรก
 
 ### 1. Supabase
-1. รัน `supabase/migrations/0001_init.sql` ใน **SQL Editor**
+1. รัน `supabase/migrations/0001_init.sql` แล้วตามด้วย `0002_i18n_banner.sql` ใน **SQL Editor**
 2. **Authentication → URL Configuration**: Site URL = `https://vcard.in.th`, Redirect URLs เพิ่ม `https://vcard.in.th/dashboard/` และ `http://localhost:3000/dashboard/`
 3. (ถ้าใช้ Google) เปิด provider Google ใน **Authentication → Providers**
 

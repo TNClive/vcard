@@ -1,3 +1,4 @@
+import { DEFAULT_LANG, localize } from "./i18n";
 import type { ProfileBundle } from "./types";
 
 // vCard 3.0 — the version iOS and Android contacts both import reliably.
@@ -14,23 +15,25 @@ export function toE164(mobile: string): string {
   return d;
 }
 
+/** Contact file in English; a field the profile has no English for falls back to another language. */
 export function buildVCard({ profile: p, socials }: ProfileBundle, siteUrl: string): string {
+  const t = localize(p, DEFAULT_LANG);
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `N;CHARSET=UTF-8:${esc(p.last_name_th || p.last_name_en)};${esc(p.first_name_th || p.first_name_en)};;;`,
-    `FN;CHARSET=UTF-8:${esc([p.first_name_th, p.last_name_th].join(" ").trim() || [p.first_name_en, p.last_name_en].join(" ").trim())}`,
+    `N;CHARSET=UTF-8:${esc(t.lastName)};${esc(t.firstName)};;;`,
+    `FN;CHARSET=UTF-8:${esc(t.name)}`,
   ];
   if (p.nickname) lines.push(`NICKNAME;CHARSET=UTF-8:${esc(p.nickname)}`);
-  if (p.company) lines.push(`ORG;CHARSET=UTF-8:${esc(p.company)}`);
-  if (p.title_th || p.title_en) lines.push(`TITLE;CHARSET=UTF-8:${esc(p.title_th || p.title_en)}`);
+  if (t.company) lines.push(`ORG;CHARSET=UTF-8:${esc(t.company)}`);
+  if (t.title) lines.push(`TITLE;CHARSET=UTF-8:${esc(t.title)}`);
   if (p.mobile) lines.push(`TEL;TYPE=CELL:${toE164(p.mobile)}`);
   if (p.email_1) lines.push(`EMAIL;TYPE=INTERNET,PREF:${p.email_1}`);
   if (p.email_2) lines.push(`EMAIL;TYPE=INTERNET,WORK:${p.email_2}`);
   if (p.website) lines.push(`URL:${p.website}`);
   lines.push(`URL;TYPE=vcard:${siteUrl}/${p.slug}/`);
   for (const s of socials) lines.push(`X-SOCIALPROFILE;TYPE=${s.kind}:${s.url}`);
-  if (p.bio) lines.push(`NOTE;CHARSET=UTF-8:${esc(p.bio)}`);
+  if (t.bio) lines.push(`NOTE;CHARSET=UTF-8:${esc(t.bio)}`);
   if (p.avatar_url?.startsWith("http")) lines.push(`PHOTO;VALUE=URI:${p.avatar_url}`);
   lines.push(`REV:${p.updated_at}`, "END:VCARD");
   return lines.join("\r\n") + "\r\n";

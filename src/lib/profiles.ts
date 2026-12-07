@@ -1,3 +1,4 @@
+import { DEFAULT_BANNER } from "./banners";
 import { FIXTURES } from "./fixtures";
 import { getBuildSupabase } from "./supabase";
 import type { Cta, Profile, ProfileBundle, Social } from "./types";
@@ -24,11 +25,15 @@ async function loadAll(): Promise<ProfileBundle[]> {
 
   const socials = (s.data ?? []) as Social[];
   const ctas = (c.data ?? []) as Cta[];
-  return ((p.data ?? []) as Profile[]).map((profile) => ({
+  return ((p.data ?? []) as Profile[]).map((row) => {
+    // rows read before migration 0002 is applied have neither column
+    const profile = { ...row, i18n: row.i18n ?? {}, banner_style: row.banner_style || DEFAULT_BANNER };
+    return {
     profile,
     socials: socials.filter((x) => x.profile_id === profile.id),
     ctas: ctas.filter((x) => x.profile_id === profile.id),
-  }));
+    };
+  });
 }
 
 /** All published profiles, fetched once per build. */

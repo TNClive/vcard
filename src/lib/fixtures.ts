@@ -26,6 +26,12 @@ export const FIXTURES: ProfileBundle[] = [
       location: "Bangkok · Thailand",
       avatar_url: "",
       banner_url: "",
+      banner_style: "ocean",
+      i18n: {
+        zh: { first_name: "頌猜", last_name: "翟", title: "產品設計師", company: "範例有限公司", bio: "數位產品設計師，專注於 UX 與設計系統超過 8 年。" },
+        ja: { first_name: "ソムチャイ", last_name: "ジャイディー", title: "プロダクトデザイナー", company: "サンプル株式会社", bio: "UX とデザインシステムを専門とするデジタルプロダクトデザイナー。経験 8 年以上。" },
+        ko: { first_name: "솜차이", last_name: "자이디", title: "프로덕트 디자이너", company: "예시 주식회사", bio: "UX와 디자인 시스템을 전문으로 하는 디지털 프로덕트 디자이너. 경력 8년 이상." },
+      },
       tags: ["UX", "UI", "Figma", "Design Systems"],
       published: true,
       show_vcard: true,
