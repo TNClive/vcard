@@ -1,3 +1,6 @@
+/** Per-language text for the languages stored in `profiles.i18n` (zh / ja / ko). */
+export type I18nText = Partial<Record<"first_name" | "last_name" | "title" | "company" | "bio", string>>;
+
 export type Profile = {
   id: string;
   user_id: string;
@@ -21,6 +24,8 @@ export type Profile = {
   location: string;
   avatar_url: string;
   banner_url: string;
+  banner_style: string;
+  i18n: Partial<Record<"zh" | "ja" | "ko", I18nText>>;
   tags: string[];
   published: boolean;
   show_vcard: boolean;

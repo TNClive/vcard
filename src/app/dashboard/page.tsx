@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { BANNERS, BANNER_STRIPES, DEFAULT_BANNER, bannerBackground } from "@/lib/banners";
+import { EXTRA_LANGS, LANG_NAMES, type ExtraLang } from "@/lib/i18n";
 import { getBrowserSupabase, supabaseConfigured } from "@/lib/supabase";
-import { SOCIAL_KINDS, type Cta, type Profile, type Social } from "@/lib/types";
+import { SOCIAL_KINDS, type Cta, type I18nText, type Profile, type Social } from "@/lib/types";
 
 type Draft = Omit<Profile, "id" | "user_id" | "updated_at"> & { id?: string };
 type SocialDraft = Omit<Social, "id" | "profile_id"> & { id?: string };
@@ -31,6 +33,8 @@ const EMPTY: Draft = {
   location: "",
   avatar_url: "",
   banner_url: "",
+  banner_style: DEFAULT_BANNER,
+  i18n: {},
   tags: [],
   published: false,
   show_vcard: true,
@@ -48,6 +52,9 @@ export default function DashboardPage() {
   const [tagsText, setTagsText] = useState("");
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [openLangs, setOpenLangs] = useState<ExtraLang[]>([]);
+  const toggleLang = (l: ExtraLang, open: boolean) =>
+    setOpenLangs((cur) => (open ? [...new Set([...cur, l])] : cur.filter((x) => x !== l)));
 
   const load = useCallback(async (s: Session) => {
     const sb = getBrowserSupabase();
@@ -55,7 +62,9 @@ export default function DashboardPage() {
     if (error) {
       setMsg({ kind: "err", text: error.message });
     } else if (p) {
-      setDraft(p as Profile);
+      // rows saved before migration 0002 have neither column
+      setDraft({ ...(p as Profile), i18n: p.i18n ?? {}, banner_style: p.banner_style || DEFAULT_BANNER });
+      setOpenLangs(EXTRA_LANGS.filter((l) => p.i18n?.[l]?.first_name || p.i18n?.[l]?.last_name));
       setTagsText((p as Profile).tags.join(", "));
       const [so, ct] = await Promise.all([
         sb.from("socials").select("*").eq("profile_id", p.id).order("sort_order"),
@@ -83,21 +92,24 @@ export default function DashboardPage() {
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
-  const uploadAvatar = async (file: File) => {
+  const setI18n = (lang: ExtraLang, k: keyof I18nText, v: string) =>
+    setDraft((d) => ({ ...d, i18n: { ...d.i18n, [lang]: { ...d.i18n[lang], [k]: v } } }));
+
+  const uploadImage = async (kind: "avatar" | "banner", file: File) => {
     if (!session) return;
     if (file.size > 2 * 1024 * 1024) {
       setMsg({ kind: "err", text: "ไฟล์รูปต้องไม่เกิน 2 MB" });
       return;
     }
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${session.user.id}/avatar-${Date.now()}.${ext}`;
+    const path = `${session.user.id}/${kind}-${Date.now()}.${ext}`;
     const sb = getBrowserSupabase();
     const { error } = await sb.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
     if (error) {
       setMsg({ kind: "err", text: error.message });
       return;
     }
-    set("avatar_url", sb.storage.from("avatars").getPublicUrl(path).data.publicUrl);
+    set(kind === "avatar" ? "avatar_url" : "banner_url", sb.storage.from("avatars").getPublicUrl(path).data.publicUrl);
   };
 
   const save = async () => {
@@ -111,7 +123,15 @@ export default function DashboardPage() {
     setMsg(null);
     const sb = getBrowserSupabase();
     const tags = tagsText.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 12);
-    const row = { ...draft, slug, tags, user_id: session.user.id };
+    // keep only the languages and fields that were actually filled in
+    const i18n: Profile["i18n"] = {};
+    for (const l of EXTRA_LANGS) {
+      const filled = Object.entries(draft.i18n[l] ?? {})
+        .map(([k, v]) => [k, (v ?? "").trim()])
+        .filter(([, v]) => v);
+      if (filled.length) i18n[l] = Object.fromEntries(filled);
+    }
+    const row = { ...draft, slug, tags, i18n, user_id: session.user.id };
     delete (row as Partial<Profile>).updated_at;
 
     const { data: saved, error } = await sb.from("profiles").upsert(row, { onConflict: "user_id" }).select().single();
@@ -198,7 +218,7 @@ export default function DashboardPage() {
         </Field>
         <Toggle label="เผยแพร่การ์ด" checked={draft.published} onChange={(v) => set("published", v)} />
         <Toggle label="แสดงปุ่มบันทึกรายชื่อ (vCard)" checked={draft.show_vcard} onChange={(v) => set("show_vcard", v)} />
-        <Toggle label="แสดงปุ่มสลับภาษา TH/EN" checked={draft.show_lang_toggle} onChange={(v) => set("show_lang_toggle", v)} />
+        <Toggle label="แสดงปุ่มสลับภาษา (แสดงเฉพาะภาษาที่กรอกชื่อไว้)" checked={draft.show_lang_toggle} onChange={(v) => set("show_lang_toggle", v)} />
       </Group>
 
       <Group title="รูปโปรไฟล์">
@@ -207,33 +227,103 @@ export default function DashboardPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {draft.avatar_url && <img src={draft.avatar_url} alt="" className="h-full w-full object-cover" />}
           </div>
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])} className="text-[13px]" />
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && uploadImage("avatar", e.target.files[0])} className="text-[13px]" />
         </div>
       </Group>
 
+      <Group title="พื้นหลังส่วนหัว">
+        <div
+          className="relative h-24 w-full overflow-hidden rounded-[2px] border border-line-soft"
+          style={
+            draft.banner_url
+              ? { backgroundImage: `url(${draft.banner_url})`, backgroundSize: "cover", backgroundPosition: "center" }
+              : { background: bannerBackground(draft.banner_style) }
+          }
+        >
+          {!draft.banner_url && <div className="absolute inset-0 opacity-20" style={{ backgroundImage: BANNER_STRIPES }} />}
+        </div>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8" role="radiogroup" aria-label="สีพื้นหลัง">
+          {BANNERS.map((b) => {
+            const active = !draft.banner_url && draft.banner_style === b.key;
+            return (
+              <button
+                key={b.key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setDraft((d) => ({ ...d, banner_style: b.key, banner_url: "" }))}
+                className={`flex flex-col gap-1 rounded-[2px] border p-1 text-[11px] font-semibold ${active ? "border-ink ring-2 ring-flame" : "border-line-soft hover:border-ink"}`}
+              >
+                <span className="block h-8 w-full rounded-[1px]" style={{ background: b.background }} />
+                {b.label}
+              </button>
+            );
+          })}
+        </div>
+        <Field label="หรืออัปโหลดรูปของคุณเอง" hint="JPG / PNG / WebP ไม่เกิน 2 MB แนะนำ 1600 × 600 px">
+          <div className="flex flex-wrap items-center gap-3">
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && uploadImage("banner", e.target.files[0])} className="text-[13px]" />
+            {draft.banner_url && (
+              <button type="button" className="btn-ghost px-3 py-1.5 text-[13px]" onClick={() => set("banner_url", "")}>
+                ลบรูป กลับไปใช้สีพื้นหลัง
+              </button>
+            )}
+          </div>
+        </Field>
+      </Group>
+
       <Group title="ชื่อและตำแหน่ง">
+        <p className="text-[13px] text-muted">
+          ภาษาอังกฤษเป็นภาษาเริ่มต้นของหน้าโปรไฟล์และไฟล์ .vcf ภาษาอื่นจะแสดงเป็นปุ่มสลับภาษาเมื่อกรอกชื่อในภาษานั้น
+        </p>
         <Two>
+          <Text label="First name (English · ภาษาเริ่มต้น)" v={draft.first_name_en} on={(v) => set("first_name_en", v)} />
+          <Text label="Last name (English)" v={draft.last_name_en} on={(v) => set("last_name_en", v)} />
+          <Text label="Title (English)" v={draft.title_en} on={(v) => set("title_en", v)} />
+          <Text label="Company (English)" v={draft.company_en} on={(v) => set("company_en", v)} />
           <Text label="ชื่อ (ไทย)" v={draft.first_name_th} on={(v) => set("first_name_th", v)} />
           <Text label="นามสกุล (ไทย)" v={draft.last_name_th} on={(v) => set("last_name_th", v)} />
-          <Text label="First name" v={draft.first_name_en} on={(v) => set("first_name_en", v)} />
-          <Text label="Last name" v={draft.last_name_en} on={(v) => set("last_name_en", v)} />
+          <Text label="ตำแหน่ง (ไทย)" v={draft.title_th} on={(v) => set("title_th", v)} />
+          <Text label="บริษัท (ไทย)" v={draft.company} on={(v) => set("company", v)} />
           <Text label="ชื่อเล่น" v={draft.nickname} on={(v) => set("nickname", v)} />
           <Text label="พื้นที่" v={draft.location} on={(v) => set("location", v)} placeholder="Bangkok · Thailand" />
-          <Text label="ตำแหน่ง (ไทย)" v={draft.title_th} on={(v) => set("title_th", v)} />
-          <Text label="Title (EN)" v={draft.title_en} on={(v) => set("title_en", v)} />
-          <Text label="บริษัท (ไทย)" v={draft.company} on={(v) => set("company", v)} />
-          <Text label="Company (EN)" v={draft.company_en} on={(v) => set("company_en", v)} />
         </Two>
         <Text label="Tagline (ใช้เป็น meta description)" v={draft.tagline} on={(v) => set("tagline", v)} />
         <Field label="ความเชี่ยวชาญ (คั่นด้วย ,)">
           <input className="field" value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="SEO, Google Ads, WordPress" />
         </Field>
+        <Field label="About (English)">
+          <textarea className="field min-h-24" value={draft.bio_en} onChange={(e) => set("bio_en", e.target.value)} />
+        </Field>
         <Field label="เกี่ยวกับฉัน (ไทย)">
           <textarea className="field min-h-24" value={draft.bio} onChange={(e) => set("bio", e.target.value)} />
         </Field>
-        <Field label="About (EN)">
-          <textarea className="field min-h-24" value={draft.bio_en} onChange={(e) => set("bio_en", e.target.value)} />
-        </Field>
+      </Group>
+
+      <Group title="ภาษาเพิ่มเติม (中文 · 日本語 · 한국어)">
+        <p className="text-[13px] text-muted">ไม่บังคับ เว้นว่างได้ ภาษาที่ไม่ได้กรอกชื่อจะไม่แสดงบนการ์ด และการ์ดจะเรียงนามสกุลก่อนชื่อตามธรรมเนียมของสามภาษานี้</p>
+        {EXTRA_LANGS.map((l) => {
+          const x = draft.i18n[l] ?? {};
+          const code = l.toUpperCase();
+          return (
+            <details key={l} open={openLangs.includes(l)} onToggle={(e) => toggleLang(l, e.currentTarget.open)} className="rounded-[2px] border border-line-soft bg-white">
+              <summary className="cursor-pointer px-3 py-2.5 text-[14px] font-semibold">
+                {LANG_NAMES[l]} <span className="font-mono text-[11px] font-normal text-muted">{code}</span>
+              </summary>
+              <div className="flex flex-col gap-3 border-t border-line-soft p-3" lang={l}>
+                <Two>
+                  <Text label={`ชื่อ (${code})`} v={x.first_name ?? ""} on={(v) => setI18n(l, "first_name", v)} />
+                  <Text label={`นามสกุล (${code})`} v={x.last_name ?? ""} on={(v) => setI18n(l, "last_name", v)} />
+                  <Text label={`ตำแหน่ง (${code})`} v={x.title ?? ""} on={(v) => setI18n(l, "title", v)} />
+                  <Text label={`บริษัท (${code})`} v={x.company ?? ""} on={(v) => setI18n(l, "company", v)} />
+                </Two>
+                <Field label={`เกี่ยวกับฉัน (${code})`}>
+                  <textarea className="field min-h-20" value={x.bio ?? ""} onChange={(e) => setI18n(l, "bio", e.target.value)} />
+                </Field>
+              </div>
+            </details>
+          );
+        })}
       </Group>
 
       <Group title="ข้อมูลติดต่อ">

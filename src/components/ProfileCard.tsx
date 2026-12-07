@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BANNER_STRIPES, bannerBackground } from "@/lib/banners";
+import { T, availableLangs, initialLang, localize, type Lang } from "@/lib/i18n";
 import type { ProfileBundle } from "@/lib/types";
 import {
   ChatIcon,
@@ -16,19 +18,12 @@ import {
   SOCIAL_COLORS,
 } from "./icons";
 
-type Lang = "th" | "en";
-
-const T = {
-  th: { save: "บันทึกรายชื่อ (vCard)", saveShort: "บันทึก", call: "โทร", email: "อีเมล", web: "เว็บไซต์", share: "แชร์", contact: "ข้อมูลติดต่อ", contactH: "ติดต่อโดยตรง", mobile: "มือถือ", email1: "อีเมลหลัก", email2: "อีเมลสำรอง", area: "พื้นที่", next: "ดำเนินการต่อ", nextH: "สิ่งที่ทำได้ตอนนี้", about: "เกี่ยวกับ", aboutH: "รู้จักกันมากขึ้น", channels: "ช่องทาง", channelsH: "ติดตามได้ที่", qr: "แชร์การ์ด", qrH: "สแกนเพื่อเปิดการ์ดนี้", qrText: "ให้อีกฝ่ายสแกน QR เพื่อเปิดหน้านี้ หรือกดคัดลอกลิงก์", copied: "คัดลอกแล้ว" },
-  en: { save: "Save contact (vCard)", saveShort: "Save", call: "Call", email: "Email", web: "Website", share: "Share", contact: "Contact", contactH: "Get in touch", mobile: "Mobile", email1: "Email", email2: "Alt. email", area: "Location", next: "Next steps", nextH: "What you can do now", about: "About", aboutH: "Get to know me", channels: "Channels", channelsH: "Follow me", qr: "Share card", qrH: "Scan to open this card", qrText: "Let others scan this QR code, or copy the link.", copied: "Copied" },
-} as const;
-
 function formatThaiMobile(m: string) {
   const d = m.replace(/\D/g, "");
   return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : m;
 }
 
-function CopyButton({ value, label }: { value: string; label: string }) {
+function CopyButton({ value, label, idle }: { value: string; label: string; idle: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -42,9 +37,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           /* clipboard blocked: nothing to do */
         }
       }}
-      className="rounded-[2px] border border-line-soft px-2 py-1 text-[10px] font-semibold tracking-[0.1em] text-ink-3 hover:border-ink"
+      className="rounded-[2px] border border-line-soft px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-3 hover:border-ink"
     >
-      {done ? label : "COPY"}
+      {done ? label : idle}
     </button>
   );
 }
@@ -61,18 +56,11 @@ export function ProfileCard({
   vcardUrl: string;
 }) {
   const { profile: p, socials, ctas } = data;
-  const [lang, setLang] = useState<Lang>("th");
+  // English first; a profile without English opens in the first language it has.
+  const langs = availableLangs(p);
+  const [lang, setLang] = useState<Lang>(() => initialLang(p));
   const t = T[lang];
-
-  const nameTh = `${p.first_name_th} ${p.last_name_th}`.trim();
-  const nameEn = `${p.first_name_en} ${p.last_name_en}`.trim();
-  const primaryName = lang === "th" ? nameTh || nameEn : nameEn || nameTh;
-  // A profile filled in one language only falls back to that name above; don't repeat it.
-  const otherName = lang === "th" ? nameEn : nameTh;
-  const secondaryName = otherName === primaryName ? "" : otherName;
-  const title = lang === "th" ? p.title_th || p.title_en : p.title_en || p.title_th;
-  const company = lang === "th" ? p.company || p.company_en : p.company_en || p.company;
-  const bio = lang === "th" ? p.bio || p.bio_en : p.bio_en || p.bio;
+  const { name: primaryName, secondaryName, title, company, bio } = localize(p, lang);
   const tel = p.mobile ? `tel:${p.mobile.replace(/[^\d+]/g, "")}` : "";
   const line = socials.find((s) => s.kind === "line" || s.kind === "line_oa");
   const displayUrl = shareUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -97,22 +85,24 @@ export function ProfileCard({
   ].filter(Boolean) as { href: string; label: string; icon: React.ReactNode; external?: boolean }[];
 
   return (
-    <main className="min-h-screen pb-24 md:pb-0">
+    <main lang={lang} className="min-h-screen pb-24 md:pb-0">
       <div className="mx-auto w-full bg-white md:my-8 md:max-w-[640px] md:overflow-hidden md:rounded-[4px] md:shadow-[0_20px_60px_rgba(10,10,11,.15)] lg:my-0 lg:grid lg:min-h-screen lg:max-w-none lg:grid-cols-[420px_1fr] lg:rounded-none lg:shadow-none xl:grid-cols-[480px_1fr]">
         <aside className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:border-r lg:border-line-soft">
-          <header className="flex items-center justify-between bg-ink px-4 py-2.5 text-white lg:px-6">
-            <span className="display text-[13px] uppercase tracking-[0.2em]">
+          <header className="flex items-center justify-between gap-3 bg-ink px-4 py-2.5 text-white lg:px-6">
+            <span className="display min-w-0 truncate text-[13px] uppercase tracking-[0.2em]">
               {p.nickname || p.first_name_en || p.slug} <span className="text-acid">·</span> vCard
             </span>
-            <div className="flex items-center gap-2">
-              {p.show_lang_toggle && (
+            <div className="flex shrink-0 items-center gap-2">
+              {p.show_lang_toggle && langs.length > 1 && (
                 <div className="flex overflow-hidden rounded-[2px] border border-line text-[11px] font-semibold">
-                  {(["th", "en"] as const).map((l) => (
+                  {langs.map((l) => (
                     <button
                       key={l}
                       type="button"
+                      lang={l}
+                      aria-pressed={lang === l}
                       onClick={() => setLang(l)}
-                      className={`px-2.5 py-1 uppercase ${lang === l ? "bg-flame text-white" : "text-muted"}`}
+                      className={`px-2 py-1 uppercase ${lang === l ? "bg-flame text-white" : "text-muted"}`}
                     >
                       {l}
                     </button>
@@ -130,13 +120,13 @@ export function ProfileCard({
             style={
               p.banner_url
                 ? { backgroundImage: `url(${p.banner_url})`, backgroundSize: "cover", backgroundPosition: "center" }
-                : { background: "linear-gradient(103deg,#ff4d00 0%,#ff7a33 48%,#c6f53c 100%)" }
+                : { background: bannerBackground(p.banner_style) }
             }
           >
             {!p.banner_url && (
               <div
                 className="absolute inset-0 opacity-20"
-                style={{ backgroundImage: "repeating-linear-gradient(135deg,transparent 0 14px,#0a0a0b 14px 15px)" }}
+                style={{ backgroundImage: BANNER_STRIPES }}
               />
             )}
             {p.location && (
@@ -203,9 +193,9 @@ export function ProfileCard({
           <div className="lg:mx-auto lg:max-w-5xl lg:px-6 lg:py-6 xl:grid xl:grid-cols-2 xl:gap-x-8">
             <Section eyebrow={t.contact} title={t.contactH} accent>
               <div className="divide-y divide-line-soft rounded-[2px] border border-line-soft">
-                {p.mobile && <Row icon={<PhoneIcon className="h-4 w-4" />} label={t.mobile} value={formatThaiMobile(p.mobile)} href={tel} copy={p.mobile} copied={t.copied} />}
-                {p.email_1 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email1} value={p.email_1} href={`mailto:${p.email_1}`} copy={p.email_1} copied={t.copied} />}
-                {p.email_2 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email2} value={p.email_2} href={`mailto:${p.email_2}`} copy={p.email_2} copied={t.copied} />}
+                {p.mobile && <Row icon={<PhoneIcon className="h-4 w-4" />} label={t.mobile} value={formatThaiMobile(p.mobile)} href={tel} copy={p.mobile} copied={t.copied} copyLabel={t.copy} />}
+                {p.email_1 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email1} value={p.email_1} href={`mailto:${p.email_1}`} copy={p.email_1} copied={t.copied} copyLabel={t.copy} />}
+                {p.email_2 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email2} value={p.email_2} href={`mailto:${p.email_2}`} copy={p.email_2} copied={t.copied} copyLabel={t.copy} />}
                 {p.website && <Row icon={<GlobeIcon className="h-4 w-4" />} label={t.web} value={p.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} href={p.website} external />}
                 {p.location && <Row icon={<PinIcon className="h-4 w-4" />} label={t.area} value={p.location} />}
               </div>
@@ -261,7 +251,7 @@ export function ProfileCard({
                   <p>{t.qrText}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="truncate rounded-[2px] border border-line-soft bg-white px-2 py-1 font-mono text-[12px]">{displayUrl}</span>
-                    <CopyButton value={shareUrl} label={t.copied} />
+                    <CopyButton value={shareUrl} label={t.copied} idle={t.copy} />
                   </div>
                 </div>
               </div>
@@ -316,6 +306,7 @@ function Row({
   external,
   copy,
   copied,
+  copyLabel,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -324,6 +315,7 @@ function Row({
   external?: boolean;
   copy?: string;
   copied?: string;
+  copyLabel?: string;
 }) {
   const text = <span className="block truncate font-mono text-[13.5px] text-ink">{value}</span>;
   return (
@@ -339,7 +331,7 @@ function Row({
           text
         )}
       </div>
-      {copy && <CopyButton value={copy} label={copied ?? "Copied"} />}
+      {copy && <CopyButton value={copy} label={copied ?? "Copied"} idle={copyLabel ?? "Copy"} />}
     </div>
   );
 }
