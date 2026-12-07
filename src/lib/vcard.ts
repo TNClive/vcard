@@ -30,6 +30,18 @@ export function buildVCard({ profile: p, socials }: ProfileBundle, siteUrl: stri
   if (p.mobile) lines.push(`TEL;TYPE=CELL:${toE164(p.mobile)}`);
   if (p.email_1) lines.push(`EMAIL;TYPE=INTERNET,PREF:${p.email_1}`);
   if (p.email_2) lines.push(`EMAIL;TYPE=INTERNET,WORK:${p.email_2}`);
+  // extra entries carry their label as an Apple-style item group, which iOS and Android both show
+  let item = 0;
+  for (const x of p.phones ?? []) {
+    if (!x.label) { lines.push(`TEL;TYPE=VOICE:${toE164(x.value)}`); continue; }
+    item++;
+    lines.push(`item${item}.TEL:${toE164(x.value)}`, `item${item}.X-ABLabel;CHARSET=UTF-8:${esc(x.label)}`);
+  }
+  for (const x of p.emails ?? []) {
+    if (!x.label) { lines.push(`EMAIL;TYPE=INTERNET:${x.value}`); continue; }
+    item++;
+    lines.push(`item${item}.EMAIL;TYPE=INTERNET:${x.value}`, `item${item}.X-ABLabel;CHARSET=UTF-8:${esc(x.label)}`);
+  }
   if (p.website) lines.push(`URL:${p.website}`);
   lines.push(`URL;TYPE=vcard:${siteUrl}/${p.slug}/`);
   for (const s of socials) lines.push(`X-SOCIALPROFILE;TYPE=${s.kind}:${s.url}`);

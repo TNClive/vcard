@@ -1,6 +1,9 @@
 /** Per-language text for the languages stored in `profiles.i18n` (zh / ja / ko). */
 export type I18nText = Partial<Record<"first_name" | "last_name" | "title" | "company" | "bio", string>>;
 
+/** An extra phone number or email address with an optional label ("Taiwan Mobile", "Office"). */
+export type ContactItem = { label: string; value: string };
+
 export type Profile = {
   id: string;
   user_id: string;
@@ -20,6 +23,10 @@ export type Profile = {
   mobile: string;
   email_1: string;
   email_2: string;
+  /** extra numbers on top of `mobile` */
+  phones: ContactItem[];
+  /** extra addresses on top of `email_1` / `email_2` */
+  emails: ContactItem[];
   website: string;
   location: string;
   avatar_url: string;

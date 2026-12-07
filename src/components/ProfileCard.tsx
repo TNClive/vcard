@@ -19,6 +19,8 @@ import {
 } from "./icons";
 
 function formatThaiMobile(m: string) {
+  // international numbers (+886..., +66...) are shown as typed
+  if (m.trim().startsWith("+")) return m.trim();
   const d = m.replace(/\D/g, "");
   return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : m;
 }
@@ -196,6 +198,12 @@ export function ProfileCard({
                 {p.mobile && <Row icon={<PhoneIcon className="h-4 w-4" />} label={t.mobile} value={formatThaiMobile(p.mobile)} href={tel} copy={p.mobile} copied={t.copied} copyLabel={t.copy} />}
                 {p.email_1 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email1} value={p.email_1} href={`mailto:${p.email_1}`} copy={p.email_1} copied={t.copied} copyLabel={t.copy} />}
                 {p.email_2 && <Row icon={<MailIcon className="h-4 w-4" />} label={t.email2} value={p.email_2} href={`mailto:${p.email_2}`} copy={p.email_2} copied={t.copied} copyLabel={t.copy} />}
+                {(p.phones ?? []).map((x, i) => (
+                  <Row key={`tel-${i}`} icon={<PhoneIcon className="h-4 w-4" />} label={x.label || t.phone} value={formatThaiMobile(x.value)} href={`tel:${x.value.replace(/[^\d+]/g, "")}`} copy={x.value} copied={t.copied} copyLabel={t.copy} />
+                ))}
+                {(p.emails ?? []).map((x, i) => (
+                  <Row key={`mail-${i}`} icon={<MailIcon className="h-4 w-4" />} label={x.label || t.email} value={x.value} href={`mailto:${x.value}`} copy={x.value} copied={t.copied} copyLabel={t.copy} />
+                ))}
                 {p.website && <Row icon={<GlobeIcon className="h-4 w-4" />} label={t.web} value={p.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} href={p.website} external />}
                 {p.location && <Row icon={<PinIcon className="h-4 w-4" />} label={t.area} value={p.location} />}
               </div>
