@@ -22,6 +22,8 @@ export const FIXTURES: ProfileBundle[] = [
       mobile: "0800000000",
       email_1: "demo@example.com",
       email_2: "",
+      phones: [{ label: "Office", value: "+6620000000" }],
+      emails: [{ label: "Sales", value: "sales@example.com" }],
       website: "https://example.com",
       location: "Bangkok · Thailand",
       avatar_url: "",

@@ -1,9 +1,6 @@
 import Link from "next/link";
-import { getAllProfiles } from "@/lib/profiles";
 
-export default async function Home() {
-  const profiles = await getAllProfiles();
-
+export default function Home() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-12 sm:py-20">
       <p className="eyebrow">vCard.in.th</p>
@@ -22,33 +19,6 @@ export default async function Home() {
           แก้ไขการ์ดของฉัน
         </Link>
       </div>
-
-      {profiles.length > 0 && (
-        <section className="mt-16">
-          <div className="mb-3 border-t-2 border-ink pt-3">
-            <p className="eyebrow">ตัวอย่าง</p>
-            <h2 className="text-[19px]">การ์ดล่าสุด</h2>
-          </div>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {profiles.slice(0, 12).map(({ profile: p }) => (
-              <li key={p.id}>
-                <Link
-                  href={`/${p.slug}/`}
-                  className="flex items-center justify-between rounded-[2px] border border-line-soft bg-white px-4 py-3 hover:border-ink"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">
-                      {`${p.first_name_th} ${p.last_name_th}`.trim() || `${p.first_name_en} ${p.last_name_en}`.trim()}
-                    </span>
-                    <span className="block truncate text-[13px] text-muted">{p.title_th || p.title_en}</span>
-                  </span>
-                  <span className="font-mono text-[12px] text-flame">/{p.slug}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </main>
   );
 }

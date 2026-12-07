@@ -1,6 +1,7 @@
 import { DEFAULT_BANNER } from "./banners";
 import { FIXTURES } from "./fixtures";
 import { getBuildSupabase } from "./supabase";
+import { cleanItems } from "./contacts";
 import type { Cta, Profile, ProfileBundle, Social } from "./types";
 
 // Build-time data access. Errors are thrown on purpose: a failed fetch must fail
@@ -26,8 +27,14 @@ async function loadAll(): Promise<ProfileBundle[]> {
   const socials = (s.data ?? []) as Social[];
   const ctas = (c.data ?? []) as Cta[];
   return ((p.data ?? []) as Profile[]).map((row) => {
-    // rows read before migration 0002 is applied have neither column
-    const profile = { ...row, i18n: row.i18n ?? {}, banner_style: row.banner_style || DEFAULT_BANNER };
+    // rows read before migrations 0002 / 0003 are applied lack these columns
+    const profile = {
+      ...row,
+      i18n: row.i18n ?? {},
+      banner_style: row.banner_style || DEFAULT_BANNER,
+      phones: cleanItems(row.phones),
+      emails: cleanItems(row.emails),
+    };
     return {
     profile,
     socials: socials.filter((x) => x.profile_id === profile.id),
